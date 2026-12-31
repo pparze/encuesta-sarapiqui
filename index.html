@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CET · Estudio Económico de Sarapiquí</title>
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --subtle: #F5F5F7;
+      --ink: #1D1D1F;
+      --muted: #6E6E73;
+      --eyebrow: #BF4800;
+      --accent: #0071E3;
+      --accent-hover: #0077ED;
+      --border: #D2D2D7;
+      --font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', 'Helvetica Neue', Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      border-bottom: 1px solid #E8E8ED;
+      padding: 0 24px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      font-weight: 600;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+    main {
+      max-width: 780px;
+      width: 100%;
+      margin: auto;
+      padding: 56px 24px;
+    }
+    .eyebrow {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--eyebrow);
+      margin-bottom: 8px;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(32px, 5vw, 48px);
+      font-weight: 600;
+      letter-spacing: -0.028em;
+      line-height: 1.08;
+    }
+    p.lead {
+      margin: 0 0 36px;
+      font-size: 17px;
+      color: var(--muted);
+      line-height: 1.47;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+    .tile {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      color: inherit;
+      background: var(--subtle);
+      border: 1px solid #E8E8ED;
+      border-radius: 18px;
+      padding: 28px;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .tile:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .tile h2 {
+      margin: 0 0 8px;
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .tile p {
+      margin: 0 0 22px;
+      font-size: 14.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .cta {
+      color: var(--accent);
+      font-weight: 500;
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+  <header>Centro de Estudios del Turismo · CET</header>
+  <main>
+    <div class="eyebrow">Estudio Económico · Sarapiquí 2026</div>
+    <h1>Encuesta a Empresas de Sarapiquí</h1>
+    <p class="lead">Seleccione la plataforma a la que desea ingresar.</p>
+    <div class="grid">
+      <a class="tile" href="./encuesta.html">
+        <div>
+          <h2>Formulario de encuesta</h2>
+          <p>Aplicación del cuestionario a empresas turísticas y no turísticas del cantón con guardado automático y resumen en PDF.</p>
+        </div>
+        <span class="cta">Abrir encuesta →</span>
+      </a>
+      <a class="tile" href="./dashboard.html">
+        <div>
+          <h2>Dashboard ejecutivo</h2>
+          <p>Visualización en tiempo real de expedientes individuales, indicadores agregados por distrito y tabla dinámica interactiva.</p>
+        </div>
+        <span class="cta">Abrir dashboard →</span>
+      </a>
+    </div>
+  </main>
+</body>
+</html>
