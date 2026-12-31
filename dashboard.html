@@ -550,12 +550,6 @@
         <span class="brand-dot" aria-hidden="true"></span>
         <span>Dashboard · Encuesta Sarapiquí</span>
       </div>
-      <div class="topbar-actions">
-        <span id="dataSourcePill" class="status-pill">Conectando...</span>
-        <button type="button" id="refreshBtn" class="btn btn-primary">Actualizar datos</button>
-        <button type="button" id="demoBtn" class="btn" hidden>Datos de prueba</button>
-        <button type="button" id="toggleConfigBtn" class="btn" aria-expanded="false" hidden>Conexión API</button>
-      </div>
     </div>
   </header>
 
@@ -1041,16 +1035,13 @@
       const pill = document.getElementById('dataSourcePill');
 
       if (!url) {
-        pill.textContent = 'Sin URL API';
-        pill.className = 'status-pill';
-        showAlert('Configure la URL de su Web App en «Conexión API» para leer datos reales de Google Sheets, o haga clic en «Datos de prueba» para explorar el dashboard.', 'info');
+        if (pill) { pill.textContent = 'Sin URL API'; pill.className = 'status-pill'; }
         renderAll();
         return;
       }
 
       showAlert('');
-      pill.textContent = 'Cargando...';
-      pill.className = 'status-pill';
+      if (pill) { pill.textContent = 'Cargando...'; pill.className = 'status-pill'; }
 
       try {
         let json;
@@ -1070,14 +1061,12 @@
         }
 
         records = (json.data || []).map(enrichRecord);
-        pill.textContent = `● En vivo (${records.length})`;
-        pill.className = 'status-pill live';
+        if (pill) { pill.textContent = `● En vivo (${records.length})`; pill.className = 'status-pill live'; }
         document.getElementById('lastUpdatedText').textContent =
-          `Última actualización desde DatosEncuestaPrueba: ${new Date(json.updated_at || Date.now()).toLocaleString('es-CR')}`;
+          `Última actualización desde DatosEncuestaPrueba: ${new Date(json.updated_at || Date.now()).toLocaleString('es-CR')} · ${records.length} registros`;
         renderAll();
       } catch (err) {
-        pill.textContent = 'Error de conexión';
-        pill.className = 'status-pill';
+        if (pill) { pill.textContent = 'Error de conexión'; pill.className = 'status-pill'; }
         showAlert(`No se pudieron cargar los datos desde Google Sheets: ${err.message}`);
       }
     }
@@ -1683,22 +1672,22 @@
       document.getElementById(id).addEventListener('change', renderPivotTable);
     });
 
-    document.getElementById('refreshBtn').addEventListener('click', loadLiveData);
-    document.getElementById('demoBtn').addEventListener('click', loadDemoData);
+    document.getElementById('refreshBtn')?.addEventListener('click', loadLiveData);
+    document.getElementById('demoBtn')?.addEventListener('click', loadDemoData);
 
     const toggleConfigBtn = document.getElementById('toggleConfigBtn');
     const configPanel = document.getElementById('configPanel');
     const apiUrlInput = document.getElementById('apiUrlInput');
     const apiUrlFeedback = document.getElementById('apiUrlFeedback');
 
-    toggleConfigBtn.addEventListener('click', () => {
+    toggleConfigBtn?.addEventListener('click', () => {
       const opening = configPanel.hidden;
       configPanel.hidden = !opening;
       toggleConfigBtn.setAttribute('aria-expanded', String(opening));
       if (opening) apiUrlInput.value = getScriptUrl();
     });
 
-    document.getElementById('saveApiUrlBtn').addEventListener('click', () => {
+    document.getElementById('saveApiUrlBtn')?.addEventListener('click', () => {
       const val = apiUrlInput.value.trim();
       if (!val || !val.startsWith('http')) {
         apiUrlFeedback.textContent = 'Ingrese una URL válida que comience con https://';
@@ -1709,13 +1698,14 @@
       apiUrlFeedback.textContent = '✓ URL guardada. Cargando datos...';
       apiUrlFeedback.style.color = 'var(--success)';
       configPanel.hidden = true;
-      toggleConfigBtn.setAttribute('aria-expanded', 'false');
+      toggleConfigBtn?.setAttribute('aria-expanded', 'false');
       loadLiveData();
     });
 
     window.addEventListener('DOMContentLoaded', () => {
       initPivotSelectors();
       loadLiveData();
+      setInterval(loadLiveData, 60000);
     });
   </script>
 </body>
