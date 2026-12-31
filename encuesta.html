@@ -1,0 +1,2551 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Encuesta a Empresas de Sarapiquí — CET</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #F5F5F7;
+      --surface: #FFFFFF;
+      --surface-subtle: #FAFAFC;
+      --text-primary: #1D1D1F;
+      --text-secondary: #6E6E73;
+      --text-muted: #86868B;
+      --accent: #0071E3;
+      --accent-hover: #0077ED;
+      --accent-soft: rgba(0, 113, 227, 0.08);
+      --border: rgba(0, 0, 0, 0.1);
+      --border-strong: rgba(0, 0, 0, 0.18);
+      --success: #1D8F4E;
+      --success-soft: rgba(29, 143, 78, 0.1);
+      --warning: #B25E09;
+      --warning-soft: rgba(178, 94, 9, 0.1);
+      --danger: #D93025;
+      --danger-soft: #FCE8E6;
+      --radius-card: 18px;
+      --radius-input: 12px;
+      --radius-pill: 999px;
+      --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.03);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text-primary);
+      line-height: 1.5;
+      font-size: 15px;
+    }
+
+    /* Sticky Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(245, 245, 247, 0.86);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .topbar-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .topbar-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .autosave-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(0, 0, 0, 0.04);
+      color: var(--text-secondary);
+      font-weight: 500;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .autosave-pill.saved {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-primary);
+      border-radius: var(--radius-pill);
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: #EFEFF4;
+      border-color: var(--border-strong);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 3px;
+      background: rgba(0, 0, 0, 0.06);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 32px 20px 80px;
+    }
+
+    /* Hero Header */
+    .hero {
+      margin-bottom: 28px;
+      text-align: left;
+    }
+
+    .hero-eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(26px, 4vw, 36px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 15.5px;
+      max-width: 68ch;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      padding: 28px 30px;
+      margin-bottom: 22px;
+      transition: opacity 0.2s ease;
+    }
+
+    .card-header {
+      margin-bottom: 22px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 8px;
+    }
+
+    .card-header h2 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .card-header p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    /* Quote / Consent Script */
+    .script-box {
+      background: var(--surface-subtle);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 12px 12px 0;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      font-size: 14.5px;
+      color: var(--text-primary);
+    }
+
+    .script-box p {
+      margin: 0 0 10px;
+    }
+
+    .script-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .legal-note {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 12px;
+    }
+
+    /* Notice Banners */
+    .notice {
+      border-radius: 14px;
+      padding: 16px 20px;
+      font-size: 14px;
+      margin-bottom: 20px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .notice-info {
+      background: var(--accent-soft);
+      color: #004A99;
+    }
+
+    .notice-warning {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .notice-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* Form Fields */
+    .field {
+      margin-bottom: 22px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .field-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+    }
+
+    label.field-label,
+    legend.field-label {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      padding: 0;
+    }
+
+    .q-code {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: rgba(0, 0, 0, 0.05);
+      padding: 1px 7px;
+      border-radius: 6px;
+      margin-right: 6px;
+      vertical-align: 1px;
+    }
+
+    .req-star {
+      color: var(--danger);
+      margin-left: 2px;
+    }
+
+    .hint {
+      display: block;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    fieldset {
+      border: 0;
+      padding: 0;
+      margin: 0;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="url"],
+    select,
+    textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--text-primary);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-input);
+      padding: 11px 14px;
+      transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+      min-height: 44px;
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3.5px rgba(0, 113, 227, 0.18);
+    }
+
+    input:disabled,
+    select:disabled,
+    textarea:disabled {
+      background: #F2F2F7;
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    /* Modern post-interaction validation */
+    :is(input:user-invalid, select:user-invalid, textarea:user-invalid, .user-invalid-fallback) {
+      border-color: var(--danger);
+      background-color: #FFF8F7;
+    }
+
+    .error-msg {
+      display: none;
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 500;
+      margin-top: 6px;
+    }
+
+    :is(input:user-invalid, select:user-invalid, textarea:user-invalid, .user-invalid-fallback) + .error-msg,
+    .field.has-error > .error-msg {
+      display: block;
+    }
+
+    /* Radio & Checkbox Choice Pills / Cards */
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .choice-grid.compact {
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    }
+
+    .choice-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-input);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+      min-height: 44px;
+    }
+
+    .choice-item:hover {
+      border-color: var(--accent);
+      background: var(--surface-subtle);
+    }
+
+    .choice-item:has(input:checked) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #004A99;
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .choice-item input[type="radio"],
+    .choice-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    /* Live Sum Indicator */
+    .sum-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      margin-top: 12px;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    .sum-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      font-weight: 600;
+      font-size: 13px;
+      background: rgba(0, 0, 0, 0.06);
+      color: var(--text-primary);
+    }
+
+    .sum-pill.ok {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .sum-pill.warn {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .sum-pill.over {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* Responsive Table for Section D */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      container-type: inline-size;
+      background: var(--surface);
+    }
+
+    .cost-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 13.5px;
+    }
+
+    .cost-table thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+    }
+
+    .cost-table th {
+      background: #F5F5F7;
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-align: left;
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+
+    .cost-table tbody th {
+      background: var(--surface);
+      color: var(--text-primary);
+      font-weight: 500;
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      min-width: 190px;
+    }
+
+    .cost-table td {
+      padding: 8px 8px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      vertical-align: middle;
+    }
+
+    .cost-table input[type="number"] {
+      padding: 8px 10px;
+      min-height: 38px;
+      font-size: 14px;
+      text-align: right;
+      min-width: 74px;
+    }
+
+    .d2-row-sum {
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .d2-row-sum.ok { color: var(--success); }
+    .d2-row-sum.warn { color: var(--warning); }
+    .d2-row-sum.over { color: var(--danger); }
+
+    @container (width < 640px) {
+      .cost-table, .cost-table thead, .cost-table tbody, .cost-table tr, .cost-table th, .cost-table td {
+        display: block;
+      }
+      .cost-table thead {
+        display: none;
+      }
+      .cost-table tbody tr {
+        padding: 12px;
+        border-bottom: 1px solid var(--border);
+      }
+      .cost-table tbody th {
+        padding: 0 0 8px 0;
+        border-bottom: 0;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .cost-table tbody td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 5px 0;
+        border-bottom: 0;
+      }
+      .cost-table tbody td::before {
+        content: attr(data-label);
+        font-size: 12.5px;
+        color: var(--text-secondary);
+        font-weight: 500;
+      }
+      .cost-table tbody td input[type="number"] {
+        width: 110px;
+      }
+    }
+
+    /* Buttons */
+    .actions-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 28px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 0;
+      border-radius: var(--radius-pill);
+      padding: 13px 26px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+      min-height: 46px;
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(0, 113, 227, 0.25);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .btn-secondary {
+      background: rgba(0, 0, 0, 0.06);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-ghost-danger {
+      background: transparent;
+      color: var(--danger);
+      padding: 10px 16px;
+      font-size: 13.5px;
+    }
+
+    .btn-ghost-danger:hover {
+      background: var(--danger-soft);
+    }
+
+    /* Confirmation View */
+    .confirmation-card {
+      text-align: center;
+      padding: 44px 32px;
+    }
+
+    .check-circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--success-soft);
+      color: var(--success);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      margin-bottom: 18px;
+    }
+
+    .confirmation-card h2 {
+      margin: 0 0 10px;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .confirmation-meta {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: 18px 0 26px;
+    }
+
+    .meta-chip {
+      background: var(--bg);
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .confirmation-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Config Drawer */
+    .config-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 22px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .config-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .config-row input {
+      flex: 1 1 320px;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* Print summary styles (fallback if offline) */
+    #printSummary {
+      display: none;
+    }
+
+    @media print {
+      body { background: #fff; }
+      .topbar, #surveyForm, #configPanel, .confirmation-actions { display: none !important; }
+      .card { box-shadow: none; border: none; padding: 0; }
+      #printSummary { display: block !important; text-align: left; margin-top: 24px; }
+      #printSummary h3 { border-bottom: 1px solid #ddd; padding-bottom: 4px; margin-top: 18px; }
+      #printSummary table { width: 100%; border-collapse: collapse; font-size: 12px; }
+      #printSummary td, #printSummary th { border: 1px solid #e5e5e5; padding: 6px 8px; text-align: left; }
+    }
+
+    @media (max-width: 600px) {
+      .container { padding: 20px 14px 64px; }
+      .card { padding: 22px 18px; border-radius: 16px; }
+      .actions-bar { flex-direction: column-reverse; align-items: stretch; }
+      .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>CET · Encuesta Sarapiquí 2026</span>
+      </div>
+      <div class="topbar-status">
+        <span id="autosavePill" class="autosave-pill" role="status" aria-live="polite">Guardado local activo</span>
+        <button type="button" id="toggleConfigBtn" class="icon-btn" aria-expanded="false" hidden>Conexión API</button>
+      </div>
+    </div>
+    <div class="progress-track" aria-hidden="true">
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Optional Connection Settings Drawer -->
+    <section id="configPanel" class="config-panel" hidden aria-label="Configuración de conexión con Google Apps Script">
+      <strong style="font-size:14px;">URL del Web App de Google Apps Script</strong>
+      <span class="hint" style="margin-top:4px;">Pega aquí la URL terminada en <code>/exec</code> si aún no la configuraste dentro del archivo HTML. Se guarda en este navegador.</span>
+      <div class="config-row">
+        <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec">
+        <button type="button" id="saveApiUrlBtn" class="btn btn-primary" style="padding:10px 20px;min-height:44px;">Guardar URL</button>
+      </div>
+      <p id="apiUrlFeedback" class="hint" style="margin:8px 0 0;"></p>
+    </section>
+
+    <div class="hero">
+      <div class="hero-eyebrow">Centro de Estudios del Turismo · Estudio Económico</div>
+      <h1>Encuesta a empresas de Sarapiquí</h1>
+      <p>Cuestionario para medir cuánto del ingreso turístico permanece en las empresas de Sarapiquí y cuánto se gasta dentro del cantón. Sus avances se guardan automáticamente en este dispositivo.</p>
+    </div>
+
+    <div id="globalError" class="notice notice-danger" hidden role="alert"></div>
+
+    <form id="surveyForm" novalidate>
+      <!-- ============================================================ -->
+      <!-- PRESENTACIÓN Y CONSENTIMIENTO                                -->
+      <!-- ============================================================ -->
+      <section class="card" id="sec-consentimiento">
+        <div class="card-header">
+          <span class="section-tag">Inicio</span>
+          <h2>Presentación y consentimiento informado</h2>
+          <p>Leer en voz alta antes de iniciar la entrevista.</p>
+        </div>
+
+        <div class="script-box">
+          <p>«Buenos días. Mi nombre es <strong>[nombre]</strong> y trabajo para el Centro de Estudios del Turismo (CET), un centro independiente y sin fines de lucro. Estamos estudiando cuánto del dinero que deja el turismo se queda en las empresas y comunidades de Sarapiquí.</p>
+          <p>La entrevista dura unos 35 minutos. Participar es voluntario: puede saltarse preguntas o terminar cuando quiera, sin ninguna consecuencia. Las respuestas se guardan en una base de datos a cargo del CET y solo las consulta el equipo del estudio. Los resultados se publican agrupados, sin el nombre de su negocio.</p>
+          <p>Puede pedir ver, corregir o eliminar sus datos personales escribiendo al correo del estudio. ¿Está de acuerdo en participar?»</p>
+        </div>
+
+        <div class="field">
+          <fieldset>
+            <legend class="field-label">Consentimiento de participación <span class="req-star">*</span></legend>
+            <div class="choice-grid compact">
+              <label class="choice-item">
+                <input type="radio" name="consentimiento" value="Sí, acepta" data-required="true" required>
+                <span>Sí, acepta participar</span>
+              </label>
+              <label class="choice-item">
+                <input type="radio" name="consentimiento" value="No acepta">
+                <span>No acepta (registrar rechazo)</span>
+              </label>
+            </div>
+            <div class="error-msg" id="err-consentimiento">Error: seleccione si la persona acepta o no participar.</div>
+          </fieldset>
+          <p class="legal-note">Ley 8968, artículo 5: el nombre y teléfono de contacto deben guardarse en un archivo aparte, vinculados a estas respuestas únicamente mediante el número de folio.</p>
+        </div>
+
+        <div id="noticeRechazo" class="notice notice-warning" hidden>
+          <div><strong>Entrevista finalizada por rechazo:</strong> agradezca a la persona, complete los datos de control (A1) abajo y envíe el formulario para dejar registrado el rechazo.</div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SECCIÓN A: DATOS DE CONTROL Y FILTRO                         -->
+      <!-- ============================================================ -->
+      <section class="card" id="sec-A">
+        <div class="card-header">
+          <span class="section-tag">Sección A</span>
+          <h2>Datos de control y filtro</h2>
+          <p>Los completa la persona encuestadora.</p>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label class="field-label" for="a1_folio"><span class="q-code">A1</span>Número de folio <span class="req-star">*</span></label>
+            <span class="hint">Código único del cuestionario (ej. SAR-001).</span>
+            <input type="text" id="a1_folio" name="a1_folio" placeholder="Ej. SAR-001" data-required="true" required data-error="err-a1_folio">
+            <div class="error-msg" id="err-a1_folio">Error: ingrese el número de folio.</div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="a1_nombre_empresa"><span class="q-code">A1</span>Nombre comercial o referencia</label>
+            <span class="hint">Opcional (facilita identificar la empresa en el dashboard).</span>
+            <input type="text" id="a1_nombre_empresa" name="a1_nombre_empresa" placeholder="Opcional o alias interno">
+          </div>
+        </div>
+
+        <div class="field-grid-3" style="margin-top:16px;">
+          <div class="field">
+            <label class="field-label" for="a1_fecha"><span class="q-code">A1</span>Fecha <span class="req-star">*</span></label>
+            <input type="date" id="a1_fecha" name="a1_fecha" data-required="true" required data-error="err-a1_fecha">
+            <div class="error-msg" id="err-a1_fecha">Error: seleccione la fecha de la entrevista.</div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="a1_encuestadora"><span class="q-code">A1</span>Persona encuestadora <span class="req-star">*</span></label>
+            <input type="text" id="a1_encuestadora" name="a1_encuestadora" placeholder="Nombre completo" data-required="true" required data-error="err-a1_encuestadora">
+            <div class="error-msg" id="err-a1_encuestadora">Error: ingrese el nombre de quien entrevista.</div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="a1_fuente"><span class="q-code">A1</span>¿De dónde salió el negocio? <span class="req-star">*</span></label>
+            <select id="a1_fuente" name="a1_fuente" data-required="true" required data-error="err-a1_fuente">
+              <option value="">Seleccione una opción</option>
+              <option value="Inventario municipal">Inventario municipal</option>
+              <option value="ICT">ICT</option>
+              <option value="Cámara">Cámara</option>
+              <option value="Plataforma">Plataforma</option>
+              <option value="Recorrido">Recorrido</option>
+              <option value="Otro">Otro</option>
+            </select>
+            <div class="error-msg" id="err-a1_fuente">Error: indique la fuente del listado.</div>
+          </div>
+        </div>
+
+        <!-- Campos A2 a A6 (solo si aceptó consentimiento) -->
+        <div id="bloque-A-consentido" style="margin-top:22px;">
+          <div class="field-grid">
+            <div class="field">
+              <label class="field-label" for="a2_distrito"><span class="q-code">A2</span>Distrito donde opera el negocio <span class="req-star">*</span></label>
+              <select id="a2_distrito" name="a2_distrito" data-required="true" required data-error="err-a2_distrito">
+                <option value="">Seleccione distrito</option>
+                <option value="Puerto Viejo">Puerto Viejo</option>
+                <option value="La Virgen">La Virgen</option>
+                <option value="Las Horquetas">Las Horquetas</option>
+                <option value="Llanuras del Gaspar">Llanuras del Gaspar</option>
+                <option value="Cureña">Cureña</option>
+              </select>
+              <div class="error-msg" id="err-a2_distrito">Error: seleccione el distrito.</div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="a3_cargo"><span class="q-code">A3</span>Cargo de quien responde <span class="req-star">*</span></label>
+              <select id="a3_cargo" name="a3_cargo" data-required="true" required data-error="err-a3_cargo">
+                <option value="">Seleccione cargo</option>
+                <option value="Dueño/a">Dueño/a</option>
+                <option value="Gerente o administrador/a">Gerente o administrador/a</option>
+                <option value="Contador/a">Contador/a</option>
+                <option value="Otro">Otro</option>
+              </select>
+              <div class="error-msg" id="err-a3_cargo">Error: seleccione el cargo.</div>
+            </div>
+          </div>
+
+          <div class="field" id="wrap-a3_cargo_otro" hidden>
+            <label class="field-label" for="a3_cargo_otro">Especifique otro cargo <span class="req-star">*</span></label>
+            <input type="text" id="a3_cargo_otro" name="a3_cargo_otro" placeholder="Ej. Encargado de operaciones" data-required="true">
+          </div>
+
+          <div class="field">
+            <fieldset>
+              <legend class="field-label"><span class="q-code">A4</span>¿El negocio operó en Sarapiquí al menos seis meses de 2026? <span class="req-star">*</span></legend>
+              <div class="choice-grid compact">
+                <label class="choice-item">
+                  <input type="radio" name="a4_opero_6m" value="Sí" data-required="true" required>
+                  <span>Sí</span>
+                </label>
+                <label class="choice-item">
+                  <input type="radio" name="a4_opero_6m" value="No">
+                  <span>No (terminar entrevista)</span>
+                </label>
+              </div>
+              <div class="error-msg" id="err-a4_opero_6m">Error: indique si operó al menos seis meses en 2026.</div>
+            </fieldset>
+          </div>
+
+          <div id="noticeA4Fin" class="notice notice-warning" hidden>
+            <div><strong>Filtro A4 activado:</strong> como el negocio operó menos de 6 meses en Sarapiquí en 2026, la entrevista concluye aquí. Haga clic en «Enviar encuesta» al final para guardar el registro.</div>
+          </div>
+
+          <div id="bloque-A5-A6">
+            <div class="field">
+              <label class="field-label" for="a5_actividad"><span class="q-code">A5</span>Actividad que le genera más ventas <span class="req-star">*</span></label>
+              <span class="hint">Si selecciona «No turística», el cuestionario aplicará únicamente B1–B3 y el Módulo H.</span>
+              <select id="a5_actividad" name="a5_actividad" data-required="true" required data-error="err-a5_actividad">
+                <option value="">Seleccione actividad principal</option>
+                <option value="Hospedaje">Hospedaje</option>
+                <option value="Alquiler de corto plazo">Alquiler de corto plazo</option>
+                <option value="Alimentación">Alimentación</option>
+                <option value="Tour operador o agencia">Tour operador o agencia</option>
+                <option value="Transporte turístico">Transporte turístico</option>
+                <option value="Actividades de naturaleza, aventura o agroturismo">Actividades de naturaleza, aventura o agroturismo</option>
+                <option value="Guía independiente">Guía independiente</option>
+                <option value="Otra turística">Otra turística</option>
+                <option value="No turística">No turística</option>
+              </select>
+              <div class="error-msg" id="err-a5_actividad">Error: seleccione la actividad principal.</div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="a6_pct_turismo"><span class="q-code">A6</span>De cada ₡100 que vendió en 2026, ¿cuántos vinieron de turistas o de empresas turísticas? <span class="req-star">*</span></label>
+              <span class="hint">Ingrese un número de 0 a 100.</span>
+              <input type="number" id="a6_pct_turismo" name="a6_pct_turismo" min="0" max="100" step="1" placeholder="0 a 100" data-required="true" required data-error="err-a6_pct_turismo">
+              <div class="error-msg" id="err-a6_pct_turismo">Error: ingrese un valor entre 0 y 100.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SECCIÓN B: PERFIL DE LA EMPRESA                              -->
+      <!-- ============================================================ -->
+      <section class="card" id="sec-B">
+        <div class="card-header">
+          <span class="section-tag">Sección B</span>
+          <h2>Perfil de la empresa</h2>
+          <p id="secB-desc">Características generales, constitución y propiedad del negocio.</p>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label class="field-label" for="b1_anio_inicio"><span class="q-code">B1</span>¿En qué año empezó a operar? <span class="req-star">*</span></label>
+            <span class="hint">Año de cuatro dígitos (ej. 2015).</span>
+            <input type="number" id="b1_anio_inicio" name="b1_anio_inicio" min="1900" max="2026" step="1" placeholder="Ej. 2018" data-required="true" required data-error="err-b1_anio_inicio">
+            <div class="error-msg" id="err-b1_anio_inicio">Error: ingrese un año válido entre 1900 y 2026.</div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="b2_constitucion"><span class="q-code">B2</span>¿Cómo está constituido el negocio? <span class="req-star">*</span></label>
+            <select id="b2_constitucion" name="b2_constitucion" data-required="true" required data-error="err-b2_constitucion">
+              <option value="">Seleccione opción</option>
+              <option value="Persona física">Persona física</option>
+              <option value="Sociedad">Sociedad</option>
+              <option value="Cooperativa o asociación">Cooperativa o asociación</option>
+              <option value="Sin constituir">Sin constituir</option>
+            </select>
+            <div class="error-msg" id="err-b2_constitucion">Error: seleccione cómo está constituido.</div>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:16px;">
+          <fieldset>
+            <legend class="field-label"><span class="q-code">B3</span>¿Con cuáles registros cuenta? <span class="req-star">*</span></legend>
+            <span class="hint">Marque todos los que correspondan.</span>
+            <div class="choice-grid">
+              <label class="choice-item"><input type="checkbox" name="b3_registros" value="Patente municipal"><span>Patente municipal</span></label>
+              <label class="choice-item"><input type="checkbox" name="b3_registros" value="Hacienda"><span>Hacienda</span></label>
+              <label class="choice-item"><input type="checkbox" name="b3_registros" value="Patrono ante la CCSS"><span>Patrono ante la CCSS</span></label>
+              <label class="choice-item"><input type="checkbox" name="b3_registros" value="Declaratoria turística del ICT"><span>Declaratoria turística del ICT</span></label>
+              <label class="choice-item"><input type="checkbox" name="b3_registros" value="Certificado de sostenibilidad del ICT"><span>Certificado de sostenibilidad del ICT</span></label>
+              <label class="choice-item"><input type="checkbox" name="b3_registros" value="Ninguno" data-exclusive="true"><span>Ninguno</span></label>
+              <label class="choice-item"><input type="checkbox" name="b3_registros" value="Prefiere no responder" data-exclusive="true"><span>Prefiere no responder</span></label>
+            </div>
+            <div class="error-msg" id="err-b3_registros">Error: seleccione al menos una opción en B3.</div>
+          </fieldset>
+        </div>
+
+        <!-- B4 a B7: Solo empresas turísticas -->
+        <div id="bloque-B4-B7" style="margin-top:22px;">
+          <div class="field-grid">
+            <div class="field">
+              <label class="field-label" for="b4_actividad_patente"><span class="q-code">B4</span>Actividad inscrita en la patente municipal</label>
+              <span class="hint">Si no tiene patente, indique «No aplica».</span>
+              <input type="text" id="b4_actividad_patente" name="b4_actividad_patente" placeholder="Actividad en patente">
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="b4_actividad_hacienda"><span class="q-code">B4</span>Actividad inscrita en Hacienda</label>
+              <span class="hint">Si no está inscrito, indique «No aplica».</span>
+              <input type="text" id="b4_actividad_hacienda" name="b4_actividad_hacienda" placeholder="Actividad en Hacienda">
+            </div>
+          </div>
+
+          <div class="field-grid-3" style="margin-top:16px;">
+            <div class="field">
+              <label class="field-label" for="b5_residencia_duenos"><span class="q-code">B5</span>¿Dónde vive la mayoría de las personas dueñas? <span class="req-star">*</span></label>
+              <select id="b5_residencia_duenos" name="b5_residencia_duenos" data-required="true" required data-error="err-b5_residencia_duenos">
+                <option value="">Seleccione opción</option>
+                <option value="En el cantón">En el cantón</option>
+                <option value="En otra parte del país">En otra parte del país</option>
+                <option value="En el extranjero">En el extranjero</option>
+              </select>
+              <div class="error-msg" id="err-b5_residencia_duenos">Error: seleccione la residencia.</div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="b6_pct_capital_extranjero"><span class="q-code">B6</span>% de capital extranjero <span class="req-star">*</span></label>
+              <span class="hint">0 a 100.</span>
+              <input type="number" id="b6_pct_capital_extranjero" name="b6_pct_capital_extranjero" min="0" max="100" step="1" placeholder="0 a 100" data-required="true" required data-error="err-b6">
+              <div class="error-msg" id="err-b6">Error: ingrese un porcentaje entre 0 y 100.</div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="b7_franquicia"><span class="q-code">B7</span>¿Opera bajo franquicia, marca o contrato de administración? <span class="req-star">*</span></label>
+              <select id="b7_franquicia" name="b7_franquicia" data-required="true" required data-error="err-b7">
+                <option value="">Seleccione opción</option>
+                <option value="No">No</option>
+                <option value="Sí, nacional">Sí, nacional</option>
+                <option value="Sí, internacional">Sí, internacional</option>
+              </select>
+              <div class="error-msg" id="err-b7">Error: seleccione una opción.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SECCIÓN C: ACTIVIDAD Y VENTAS (Solo turísticas)              -->
+      <!-- ============================================================ -->
+      <section class="card" id="sec-C">
+        <div class="card-header">
+          <span class="section-tag">Sección C</span>
+          <h2>Actividad y ventas</h2>
+          <p>Desempeño comercial, canales de venta y comisiones durante 2026.</p>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label class="field-label" for="c1_meses_abierto"><span class="q-code">C1</span>¿Cuántos meses abrió en 2026? <span class="req-star">*</span></label>
+            <span class="hint">Número de 0 a 12.</span>
+            <input type="number" id="c1_meses_abierto" name="c1_meses_abierto" min="0" max="12" step="1" placeholder="0 a 12" data-required="true" required data-error="err-c1">
+            <div class="error-msg" id="err-c1">Error: ingrese un valor entre 0 y 12.</div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="c3_ventas_2026"><span class="q-code">C3</span>¿Cuánto vendió en total en 2026? <span class="req-star">*</span></label>
+            <select id="c3_ventas_2026" name="c3_ventas_2026" data-required="true" required data-error="err-c3">
+              <option value="">Seleccione rango de ventas</option>
+              <option value="Menos de ₡10 millones">Menos de ₡10 millones</option>
+              <option value="₡10 a ₡25 millones">₡10 a ₡25 millones</option>
+              <option value="₡25 a ₡50 millones">₡25 a ₡50 millones</option>
+              <option value="₡50 a ₡100 millones">₡50 a ₡100 millones</option>
+              <option value="₡100 a ₡250 millones">₡100 a ₡250 millones</option>
+              <option value="₡250 a ₡500 millones">₡250 a ₡500 millones</option>
+              <option value="Más de ₡500 millones">Más de ₡500 millones</option>
+              <option value="Prefiere no responder">Prefiere no responder</option>
+            </select>
+            <div class="error-msg" id="err-c3">Error: seleccione un rango o «Prefiere no responder».</div>
+          </div>
+        </div>
+
+        <!-- C2: Solo hospedaje / alquiler de corto plazo -->
+        <div id="bloque-C2" class="field" hidden style="margin-top:16px; padding:16px; background:var(--surface-subtle); border-radius:14px; border:1px solid var(--border);">
+          <div class="field-label" style="margin-bottom:10px;"><span class="q-code">C2</span>Solo hospedaje / alquiler de corto plazo: capacidad y ocupación media</div>
+          <div class="field-grid-3">
+            <div class="field" style="margin-bottom:0;">
+              <label class="field-label" for="c2_habitaciones">Habitaciones disponibles <span class="req-star">*</span></label>
+              <input type="number" id="c2_habitaciones" name="c2_habitaciones" min="1" step="1" placeholder="Ej. 12" data-required="true">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label class="field-label" for="c2_ocupacion_alta">Ocupación temporada alta (%) <span class="req-star">*</span></label>
+              <input type="number" id="c2_ocupacion_alta" name="c2_ocupacion_alta" min="0" max="100" step="1" placeholder="0 a 100" data-required="true">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label class="field-label" for="c2_ocupacion_baja">Ocupación temporada baja (%) <span class="req-star">*</span></label>
+              <input type="number" id="c2_ocupacion_baja" name="c2_ocupacion_baja" min="0" max="100" step="1" placeholder="0 a 100" data-required="true">
+            </div>
+          </div>
+        </div>
+
+        <div class="field-grid" style="margin-top:16px;">
+          <div class="field">
+            <label class="field-label" for="c4_pct_extranjeros"><span class="q-code">C4</span>De sus ventas a turistas, ¿qué parte viene de turistas extranjeros? (%) <span class="req-star">*</span></label>
+            <span class="hint">0 a 100.</span>
+            <input type="number" id="c4_pct_extranjeros" name="c4_pct_extranjeros" min="0" max="100" step="1" placeholder="0 a 100" data-required="true" required data-error="err-c4">
+            <div class="error-msg" id="err-c4">Error: ingrese un porcentaje entre 0 y 100.</div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="c8_pct_dolares"><span class="q-code">C8</span>De cada ₡100 vendidos, ¿cuántos cobró en dólares? <span class="req-star">*</span></label>
+            <span class="hint">0 a 100.</span>
+            <input type="number" id="c8_pct_dolares" name="c8_pct_dolares" min="0" max="100" step="1" placeholder="0 a 100" data-required="true" required data-error="err-c8">
+            <div class="error-msg" id="err-c8">Error: ingrese un valor entre 0 y 100.</div>
+          </div>
+        </div>
+
+        <div class="field-grid" style="margin-top:16px;">
+          <div class="field">
+            <label class="field-label" for="c5_ventas_vs_2025"><span class="q-code">C5</span>Ventas de 2026 frente a 2025 <span class="req-star">*</span></label>
+            <select id="c5_ventas_vs_2025" name="c5_ventas_vs_2025" data-required="true" required>
+              <option value="">Seleccione comparación</option>
+              <option value="Mucho menores">Mucho menores</option>
+              <option value="Menores">Menores</option>
+              <option value="Iguales">Iguales</option>
+              <option value="Mayores">Mayores</option>
+              <option value="Mucho mayores">Mucho mayores</option>
+              <option value="No operaba">No operaba</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="c5_ventas_vs_2019"><span class="q-code">C5</span>Ventas de 2026 frente a 2019 <span class="req-star">*</span></label>
+            <select id="c5_ventas_vs_2019" name="c5_ventas_vs_2019" data-required="true" required>
+              <option value="">Seleccione comparación</option>
+              <option value="Mucho menores">Mucho menores</option>
+              <option value="Menores">Menores</option>
+              <option value="Iguales">Iguales</option>
+              <option value="Mayores">Mayores</option>
+              <option value="Mucho mayores">Mucho mayores</option>
+              <option value="No operaba">No operaba</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- C6 Canales de venta -->
+        <div class="field" style="margin-top:20px;">
+          <div class="field-label"><span class="q-code">C6</span>De cada ₡100 vendidos, ¿cuántos entraron por cada canal? <span class="req-star">*</span></div>
+          <span class="hint">La suma de los cuatro canales debe ser igual a 100.</span>
+          <div class="field-grid">
+            <div>
+              <label class="hint" for="c6_canal_directo" style="font-weight:600;color:var(--text-primary);">Directo</label>
+              <input type="number" id="c6_canal_directo" name="c6_canal_directo" min="0" max="100" step="1" placeholder="0" class="c6-input" data-required="true" required>
+            </div>
+            <div>
+              <label class="hint" for="c6_canal_plataformas" style="font-weight:600;color:var(--text-primary);">Plataformas (Booking, Airbnb, Expedia)</label>
+              <input type="number" id="c6_canal_plataformas" name="c6_canal_plataformas" min="0" max="100" step="1" placeholder="0" class="c6-input" data-required="true" required>
+            </div>
+            <div>
+              <label class="hint" for="c6_canal_agencias_nac" style="font-weight:600;color:var(--text-primary);">Agencias o tour operadores nacionales</label>
+              <input type="number" id="c6_canal_agencias_nac" name="c6_canal_agencias_nac" min="0" max="100" step="1" placeholder="0" class="c6-input" data-required="true" required>
+            </div>
+            <div>
+              <label class="hint" for="c6_canal_agencias_ext" style="font-weight:600;color:var(--text-primary);">Agencias o mayoristas del exterior</label>
+              <input type="number" id="c6_canal_agencias_ext" name="c6_canal_agencias_ext" min="0" max="100" step="1" placeholder="0" class="c6-input" data-required="true" required>
+            </div>
+          </div>
+          <div class="sum-bar">
+            <span>Suma de canales (C6):</span>
+            <span id="c6SumPill" class="sum-pill">0 / 100</span>
+          </div>
+        </div>
+
+        <!-- C7 Comisiones por canal (dinámico según C6 > 0) -->
+        <div id="bloque-C7" class="field" hidden style="margin-top:18px; padding:16px; background:var(--surface-subtle); border-radius:14px; border:1px solid var(--border);">
+          <div class="field-label"><span class="q-code">C7</span>¿Qué comisión media paga en cada canal activo? (%)</div>
+          <span class="hint">Solo se muestran los canales en los que registró ventas mayores a 0 en C6.</span>
+          <div class="field-grid">
+            <div id="wrap-c7_directo" hidden>
+              <label class="hint" for="c7_comision_directo" style="font-weight:600;color:var(--text-primary);">Comisión canal directo (%)</label>
+              <input type="number" id="c7_comision_directo" name="c7_comision_directo" min="0" max="100" step="0.5" placeholder="Ej. 0">
+            </div>
+            <div id="wrap-c7_plataformas" hidden>
+              <label class="hint" for="c7_comision_plataformas" style="font-weight:600;color:var(--text-primary);">Comisión plataformas (%)</label>
+              <input type="number" id="c7_comision_plataformas" name="c7_comision_plataformas" min="0" max="100" step="0.5" placeholder="Ej. 15" data-required="true">
+            </div>
+            <div id="wrap-c7_agencias_nac" hidden>
+              <label class="hint" for="c7_comision_agencias_nac" style="font-weight:600;color:var(--text-primary);">Comisión agencias nacionales (%)</label>
+              <input type="number" id="c7_comision_agencias_nac" name="c7_comision_agencias_nac" min="0" max="100" step="0.5" placeholder="Ej. 15" data-required="true">
+            </div>
+            <div id="wrap-c7_agencias_ext" hidden>
+              <label class="hint" for="c7_comision_agencias_ext" style="font-weight:600;color:var(--text-primary);">Comisión agencias del exterior (%)</label>
+              <input type="number" id="c7_comision_agencias_ext" name="c7_comision_agencias_ext" min="0" max="100" step="0.5" placeholder="Ej. 20" data-required="true">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SECCIÓN D: COSTOS Y LUGAR DE COMPRA (Solo turísticas)        -->
+      <!-- ============================================================ -->
+      <section class="card" id="sec-D">
+        <div class="card-header">
+          <span class="section-tag">Sección D</span>
+          <h2>Costos y lugar de compra</h2>
+          <p>Los pagos de deuda y las inversiones se preguntan en la sección F. En salarios, el lugar es donde vive la persona trabajadora; en compras, es donde está el proveedor.</p>
+        </div>
+
+        <div class="field">
+          <div class="field-label"><span class="q-code">D1 &amp; D2</span>Distribución de gastos operativos (2026) y origen geográfico</div>
+          <span class="hint">Indique de cada ₡100 gastados cuánto correspondió a cada rubro (D1 suma 100). Para los rubros mayores a 0, se habilitarán las columnas de origen (D2 suma 100% por fila).</span>
+
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="Tabla de costos D1 y lugar de compra D2">
+            <table class="cost-table" id="costTable">
+              <thead>
+                <tr>
+                  <th scope="col">Rubro de gasto</th>
+                  <th scope="col">D1. De cada ₡100</th>
+                  <th scope="col">D2. Cantón (%)</th>
+                  <th scope="col">D2. Resto país (%)</th>
+                  <th scope="col">D2. Exterior (%)</th>
+                  <th scope="col">Suma D2</th>
+                </tr>
+              </thead>
+              <tbody id="costTableBody">
+                <!-- Generado dinámicamente por JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="sum-bar">
+            <span>Total D1 (debe sumar 100):</span>
+            <span id="d1SumPill" class="sum-pill">0 / 100</span>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:22px;">
+          <div class="field-label"><span class="q-code">D3</span>¿Cuáles tres rubros subieron más desde 2019, o desde que abrió?</div>
+          <span class="hint">Seleccione en orden de mayor a menor aumento.</span>
+          <div class="field-grid-3">
+            <div>
+              <label class="hint" for="d3_subio_1">1.º rubro</label>
+              <select id="d3_subio_1" name="d3_subio_1" class="rubro-select"></select>
+            </div>
+            <div>
+              <label class="hint" for="d3_subio_2">2.º rubro</label>
+              <select id="d3_subio_2" name="d3_subio_2" class="rubro-select"></select>
+            </div>
+            <div>
+              <label class="hint" for="d3_subio_3">3.º rubro</label>
+              <select id="d3_subio_3" name="d3_subio_3" class="rubro-select"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:18px;">
+          <label class="field-label" for="d4_razon_fuera"><span class="q-code">D4</span>Cuando compra fuera del cantón, ¿cuál es la razón principal? <span class="req-star">*</span></label>
+          <select id="d4_razon_fuera" name="d4_razon_fuera" data-required="true" required>
+            <option value="">Seleccione razón principal</option>
+            <option value="No se ofrece aquí">No se ofrece aquí</option>
+            <option value="Precio">Precio</option>
+            <option value="Calidad">Calidad</option>
+            <option value="Volumen o constancia">Volumen o constancia</option>
+            <option value="No da factura">No da factura</option>
+            <option value="No compra fuera del cantón">No compra fuera del cantón</option>
+            <option value="Otra">Otra</option>
+          </select>
+        </div>
+
+        <div class="field" id="wrap-d4_razon_fuera_otra" hidden>
+          <label class="field-label" for="d4_razon_fuera_otra">Especifique otra razón <span class="req-star">*</span></label>
+          <input type="text" id="d4_razon_fuera_otra" name="d4_razon_fuera_otra" placeholder="Describa la razón" data-required="true">
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SECCIÓN E: EMPLEO Y FORMACIÓN (Solo turísticas)              -->
+      <!-- ============================================================ -->
+      <section class="card" id="sec-E">
+        <div class="card-header">
+          <span class="section-tag">Sección E</span>
+          <h2>Empleo y formación</h2>
+          <p>Incluye personas dueñas y familiares que trabajan en el negocio.</p>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label class="field-label" for="e1_emp_alta"><span class="q-code">E1</span>Personas en temporada alta (2026) <span class="req-star">*</span></label>
+            <input type="number" id="e1_emp_alta" name="e1_emp_alta" min="0" step="1" placeholder="Ej. 8" data-required="true" required>
+          </div>
+          <div class="field">
+            <label class="field-label" for="e1_emp_baja"><span class="q-code">E1</span>Personas en temporada baja (2026) <span class="req-star">*</span></label>
+            <input type="number" id="e1_emp_baja" name="e1_emp_baja" min="0" step="1" placeholder="Ej. 4" data-required="true" required>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:16px;">
+          <div class="field-label"><span class="q-code">E2</span>De las personas que trabajan hoy:</div>
+          <div class="field-grid-3">
+            <div>
+              <label class="hint" for="e2_mujeres">¿Cuántas son mujeres? <span class="req-star">*</span></label>
+              <input type="number" id="e2_mujeres" name="e2_mujeres" min="0" step="1" placeholder="0" data-required="true" required>
+            </div>
+            <div>
+              <label class="hint" for="e2_viven_canton">¿Cuántas viven en el cantón? <span class="req-star">*</span></label>
+              <input type="number" id="e2_viven_canton" name="e2_viven_canton" min="0" step="1" placeholder="0" data-required="true" required>
+            </div>
+            <div>
+              <label class="hint" for="e2_aseguradas">¿Cuántas están aseguradas? <span class="req-star">*</span></label>
+              <input type="number" id="e2_aseguradas" name="e2_aseguradas" min="0" step="1" placeholder="0" data-required="true" required>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-grid" style="margin-top:16px;">
+          <div class="field">
+            <label class="field-label" for="e3_permanentes"><span class="q-code">E3</span>Personas permanentes <span class="req-star">*</span></label>
+            <input type="number" id="e3_permanentes" name="e3_permanentes" min="0" step="1" placeholder="0" data-required="true" required>
+          </div>
+          <div class="field">
+            <label class="field-label" for="e3_temporales"><span class="q-code">E3</span>Personas temporales o por horas <span class="req-star">*</span></label>
+            <input type="number" id="e3_temporales" name="e3_temporales" min="0" step="1" placeholder="0" data-required="true" required>
+          </div>
+        </div>
+
+        <div class="field-grid" style="margin-top:16px;">
+          <div class="field">
+            <label class="field-label" for="e4_puesto_comun"><span class="q-code">E4</span>Puesto más común en el negocio</label>
+            <input type="text" id="e4_puesto_comun" name="e4_puesto_comun" placeholder="Ej. Recepcionista, salonero, guía">
+          </div>
+          <div class="field">
+            <label class="field-label" for="e4_salario_bruto"><span class="q-code">E4</span>Salario bruto mensual habitual (₡)</label>
+            <span class="hint">Monto aproximado en colones sin símbolos.</span>
+            <input type="number" id="e4_salario_bruto" name="e4_salario_bruto" min="0" step="1000" placeholder="Ej. 420000">
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:16px;">
+          <label class="field-label" for="e5_puestos_dificiles"><span class="q-code">E5</span>En los últimos 12 meses, ¿qué puestos le costó llenar?</label>
+          <span class="hint">Deje vacío si no tuvo dificultad para contratar.</span>
+          <input type="text" id="e5_puestos_dificiles" name="e5_puestos_dificiles" placeholder="Ej. Cocinero, guía bilingüe...">
+        </div>
+
+        <div class="field" id="wrap-e5_motivo" hidden>
+          <fieldset>
+            <legend class="field-label">¿Por qué le costó llenar esos puestos? <span class="req-star">*</span></legend>
+            <div class="choice-grid compact">
+              <label class="choice-item"><input type="checkbox" name="e5_motivo_dificultad" value="Falta de candidatos"><span>Falta de candidatos</span></label>
+              <label class="choice-item"><input type="checkbox" name="e5_motivo_dificultad" value="Idioma"><span>Idioma</span></label>
+              <label class="choice-item"><input type="checkbox" name="e5_motivo_dificultad" value="Experiencia"><span>Experiencia</span></label>
+              <label class="choice-item"><input type="checkbox" name="e5_motivo_dificultad" value="Salario"><span>Salario</span></label>
+              <label class="choice-item"><input type="checkbox" name="e5_motivo_dificultad" value="Transporte o vivienda"><span>Transporte o vivienda</span></label>
+              <label class="choice-item"><input type="checkbox" name="e5_motivo_dificultad" value="Otra"><span>Otra</span></label>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="field" style="margin-top:16px;">
+          <fieldset>
+            <legend class="field-label"><span class="q-code">E6</span>¿Qué capacitación necesita más su personal?</legend>
+            <span class="hint">Puede marcar una o varias áreas.</span>
+            <div class="choice-grid compact">
+              <label class="choice-item"><input type="checkbox" name="e6_capacitacion" value="Idiomas"><span>Idiomas</span></label>
+              <label class="choice-item"><input type="checkbox" name="e6_capacitacion" value="Servicio al cliente"><span>Servicio al cliente</span></label>
+              <label class="choice-item"><input type="checkbox" name="e6_capacitacion" value="Cocina"><span>Cocina</span></label>
+              <label class="choice-item"><input type="checkbox" name="e6_capacitacion" value="Guiado"><span>Guiado</span></label>
+              <label class="choice-item"><input type="checkbox" name="e6_capacitacion" value="Administración"><span>Administración</span></label>
+              <label class="choice-item"><input type="checkbox" name="e6_capacitacion" value="Tecnología"><span>Tecnología</span></label>
+              <label class="choice-item"><input type="checkbox" name="e6_capacitacion" value="Otra"><span>Otra</span></label>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="field" id="wrap-e6_otra" hidden>
+          <label class="field-label" for="e6_capacitacion_otra">Especifique otra capacitación</label>
+          <input type="text" id="e6_capacitacion_otra" name="e6_capacitacion_otra" placeholder="Área de capacitación">
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SECCIÓN F: FINANZAS, DEUDA E INVERSIÓN (Solo turísticas)     -->
+      <!-- ============================================================ -->
+      <section class="card" id="sec-F">
+        <div class="card-header">
+          <span class="section-tag">Sección F</span>
+          <h2>Finanzas, deuda e inversión</h2>
+          <p>Recuerde a la persona entrevistada que puede saltarse cualquier pregunta de esta sección y que basta una cifra aproximada.</p>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="f1_margen_operativo"><span class="q-code">F1</span>De cada ₡100 vendidos en 2026, ¿cuántos quedaron después de pagar los gastos de operar, antes de deudas e inversiones?</label>
+          <span class="hint">Puede ser un número negativo si hubo pérdida (ej. -10 a 100). Opcional.</span>
+          <input type="number" id="f1_margen_operativo" name="f1_margen_operativo" min="-100" max="100" step="1" placeholder="Ej. 20 (o negativo si hubo pérdida)">
+        </div>
+
+        <div class="field">
+          <fieldset>
+            <legend class="field-label"><span class="q-code">F2</span>¿Tiene hoy préstamos del negocio? ¿Con quién?</legend>
+            <div class="choice-grid compact">
+              <label class="choice-item"><input type="checkbox" name="f2_prestamos" value="No" data-exclusive="true"><span>No tiene préstamos</span></label>
+              <label class="choice-item"><input type="checkbox" name="f2_prestamos" value="Banco"><span>Banco</span></label>
+              <label class="choice-item"><input type="checkbox" name="f2_prestamos" value="Cooperativa o financiera"><span>Cooperativa o financiera</span></label>
+              <label class="choice-item"><input type="checkbox" name="f2_prestamos" value="Proveedores"><span>Proveedores</span></label>
+              <label class="choice-item"><input type="checkbox" name="f2_prestamos" value="Familia o prestamista"><span>Familia o prestamista</span></label>
+              <label class="choice-item"><input type="checkbox" name="f2_prestamos" value="Otro"><span>Otro</span></label>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="field" id="wrap-f3" hidden>
+          <label class="field-label" for="f3_pct_cuotas"><span class="q-code">F3</span>De cada ₡100 vendidos, ¿cuántos se fueron en cuotas de préstamos y arreglos de pago?</label>
+          <span class="hint">0 a 100.</span>
+          <input type="number" id="f3_pct_cuotas" name="f3_pct_cuotas" min="0" max="100" step="1" placeholder="0 a 100">
+        </div>
+
+        <div class="field">
+          <fieldset>
+            <legend class="field-label"><span class="q-code">F4</span>¿Todavía paga obligaciones que vienen de la pandemia?</legend>
+            <div class="choice-grid compact">
+              <label class="choice-item"><input type="checkbox" name="f4_obligaciones_pandemia" value="No" data-exclusive="true"><span>No</span></label>
+              <label class="choice-item"><input type="checkbox" name="f4_obligaciones_pandemia" value="Préstamo readecuado"><span>Préstamo readecuado</span></label>
+              <label class="choice-item"><input type="checkbox" name="f4_obligaciones_pandemia" value="Arreglo con la CCSS"><span>Arreglo con la CCSS</span></label>
+              <label class="choice-item"><input type="checkbox" name="f4_obligaciones_pandemia" value="Arreglo con Hacienda"><span>Arreglo con Hacienda</span></label>
+              <label class="choice-item"><input type="checkbox" name="f4_obligaciones_pandemia" value="Deuda municipal"><span>Deuda municipal</span></label>
+              <label class="choice-item"><input type="checkbox" name="f4_obligaciones_pandemia" value="Prefiere no responder" data-exclusive="true"><span>Prefiere no responder</span></label>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label class="field-label" for="f5_pct_inversion"><span class="q-code">F5</span>De cada ₡100 vendidos, ¿cuántos usó en comprar, reparar o ampliar equipo e instalaciones?</label>
+            <span class="hint">0 a 100.</span>
+            <input type="number" id="f5_pct_inversion" name="f5_pct_inversion" min="0" max="100" step="1" placeholder="0 a 100">
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="f6_destino_ganancias"><span class="q-code">F6</span>Si le quedaron ganancias, ¿cuál fue su destino principal?</label>
+            <select id="f6_destino_ganancias" name="f6_destino_ganancias">
+              <option value="">Seleccione destino</option>
+              <option value="Reinversión en el negocio">Reinversión en el negocio</option>
+              <option value="Gastos del hogar en el cantón">Gastos del hogar en el cantón</option>
+              <option value="Inversión fuera del cantón">Inversión fuera del cantón</option>
+              <option value="Envío al exterior">Envío al exterior</option>
+              <option value="No hubo ganancias">No hubo ganancias</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:16px;">
+          <label class="field-label" for="f7_credito_24m"><span class="q-code">F7</span>En los últimos 24 meses, ¿pidió crédito? ¿Qué pasó?</label>
+          <select id="f7_credito_24m" name="f7_credito_24m">
+            <option value="">Seleccione resultado</option>
+            <option value="No lo necesitó">No lo necesitó</option>
+            <option value="No lo pidió por requisitos o costo">No lo pidió por requisitos o costo</option>
+            <option value="Aprobado">Aprobado</option>
+            <option value="Rechazado">Rechazado</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SECCIÓN G: RELACIÓN CON EL RESTO DEL CANTÓN (Solo turísticas)-->
+      <!-- ============================================================ -->
+      <section class="card" id="sec-G">
+        <div class="card-header">
+          <span class="section-tag">Sección G</span>
+          <h2>Relación con el resto del cantón</h2>
+          <p>Encadenamientos locales, proveedores y obstáculos para crecer.</p>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="g1_num_proveedores_canton"><span class="q-code">G1</span>¿A cuántos negocios o personas productoras del cantón les compró con regularidad en 2026? <span class="req-star">*</span></label>
+          <input type="number" id="g1_num_proveedores_canton" name="g1_num_proveedores_canton" min="0" step="1" placeholder="Ej. 5" data-required="true" required>
+        </div>
+
+        <div class="field" id="wrap-g2" hidden>
+          <fieldset>
+            <legend class="field-label"><span class="q-code">G2</span>¿Qué productos o servicios les compra?</legend>
+            <div class="choice-grid compact">
+              <label class="choice-item"><input type="checkbox" name="g2_productos_canton" value="Alimentos frescos"><span>Alimentos frescos</span></label>
+              <label class="choice-item"><input type="checkbox" name="g2_productos_canton" value="Comidas preparadas"><span>Comidas preparadas</span></label>
+              <label class="choice-item"><input type="checkbox" name="g2_productos_canton" value="Transporte"><span>Transporte</span></label>
+              <label class="choice-item"><input type="checkbox" name="g2_productos_canton" value="Guiado"><span>Guiado</span></label>
+              <label class="choice-item"><input type="checkbox" name="g2_productos_canton" value="Artesanía"><span>Artesanía</span></label>
+              <label class="choice-item"><input type="checkbox" name="g2_productos_canton" value="Mantenimiento"><span>Mantenimiento</span></label>
+              <label class="choice-item"><input type="checkbox" name="g2_productos_canton" value="Limpieza o lavandería"><span>Limpieza o lavandería</span></label>
+              <label class="choice-item"><input type="checkbox" name="g2_productos_canton" value="Otro"><span>Otro</span></label>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label class="field-label" for="g3_recomienda"><span class="q-code">G3</span>¿Recomienda o vende servicios de otros negocios turísticos del cantón? <span class="req-star">*</span></label>
+            <select id="g3_recomienda" name="g3_recomienda" data-required="true" required>
+              <option value="">Seleccione frecuencia</option>
+              <option value="Nunca">Nunca</option>
+              <option value="A veces">A veces</option>
+              <option value="Con frecuencia">Con frecuencia</option>
+            </select>
+          </div>
+
+          <div class="field" id="wrap-g3_comision" hidden>
+            <label class="field-label" for="g3_comision"><span class="q-code">G3</span>¿Con o sin comisión? <span class="req-star">*</span></label>
+            <select id="g3_comision" name="g3_comision" data-required="true">
+              <option value="">Seleccione modalidad</option>
+              <option value="Con comisión">Con comisión</option>
+              <option value="Sin comisión">Sin comisión</option>
+              <option value="Ambos">Ambos</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:16px;">
+          <label class="field-label" for="g4_gustaria_comprar"><span class="q-code">G4</span>¿Qué le gustaría comprar en el cantón y hoy no encuentra?</label>
+          <textarea id="g4_gustaria_comprar" name="g4_gustaria_comprar" placeholder="Respuesta abierta"></textarea>
+        </div>
+
+        <div class="field">
+          <div class="field-label"><span class="q-code">G5</span>¿Cuáles son los dos obstáculos principales para crecer? <span class="req-star">*</span></div>
+          <div class="field-grid">
+            <div>
+              <label class="hint" for="g5_obstaculo_1">Obstáculo principal (1.º) <span class="req-star">*</span></label>
+              <select id="g5_obstaculo_1" name="g5_obstaculo_1" class="obstaculo-select" data-required="true" required></select>
+            </div>
+            <div>
+              <label class="hint" for="g5_obstaculo_2">Segundo obstáculo (2.º)</label>
+              <select id="g5_obstaculo_2" name="g5_obstaculo_2" class="obstaculo-select"></select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SECCIÓN H: MÓDULO CORTO NO TURÍSTICO (Solo A5 = No turística)-->
+      <!-- ============================================================ -->
+      <section class="card" id="sec-H" hidden>
+        <div class="card-header">
+          <span class="section-tag">Módulo H · Negocios no turísticos</span>
+          <h2>Módulo corto para comercios, productores y proveedores</h2>
+          <p>Aproximadamente 10 minutos. Se aplica automáticamente al seleccionar «No turística» en A5.</p>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label class="field-label" for="h1_actividad_no_tur"><span class="q-code">H1</span>¿A qué se dedica el negocio? <span class="req-star">*</span></label>
+            <select id="h1_actividad_no_tur" name="h1_actividad_no_tur" data-required="true">
+              <option value="">Seleccione actividad</option>
+              <option value="Comercio">Comercio</option>
+              <option value="Agricultura o ganadería">Agricultura o ganadería</option>
+              <option value="Transporte">Transporte</option>
+              <option value="Construcción o mantenimiento">Construcción o mantenimiento</option>
+              <option value="Servicios">Servicios</option>
+              <option value="Otra">Otra</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="h2_vendio_turisticas"><span class="q-code">H2</span>En 2026, ¿les vendió a hoteles, restaurantes u operadores turísticos? <span class="req-star">*</span></label>
+            <select id="h2_vendio_turisticas" name="h2_vendio_turisticas" data-required="true">
+              <option value="">Seleccione frecuencia</option>
+              <option value="Nunca">Nunca</option>
+              <option value="A veces">A veces</option>
+              <option value="Con frecuencia">Con frecuencia</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-grid" style="margin-top:16px;">
+          <div class="field" id="wrap-h3_empresas">
+            <label class="field-label" for="h3_pct_empresas_tur"><span class="q-code">H3</span>De cada ₡100 vendidos, ¿cuántos vinieron de empresas turísticas? <span class="req-star">*</span></label>
+            <input type="number" id="h3_pct_empresas_tur" name="h3_pct_empresas_tur" min="0" max="100" step="1" placeholder="0 a 100" data-required="true">
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="h3_pct_turistas_dir"><span class="q-code">H3</span>De cada ₡100 vendidos, ¿cuántos vinieron de turistas directamente? <span class="req-star">*</span></label>
+            <input type="number" id="h3_pct_turistas_dir" name="h3_pct_turistas_dir" min="0" max="100" step="1" placeholder="0 a 100" data-required="true">
+          </div>
+        </div>
+
+        <div id="h3CheckNote" class="notice notice-info" hidden></div>
+
+        <div class="field" id="wrap-h6" hidden>
+          <label class="field-label" for="h6_razon_no_vende"><span class="q-code">H6</span>Si no les vende a empresas turísticas, ¿por qué? <span class="req-star">*</span></label>
+          <select id="h6_razon_no_vende" name="h6_razon_no_vende" data-required="true">
+            <option value="">Seleccione motivo principal</option>
+            <option value="No me interesa">No me interesa</option>
+            <option value="No me compran">No me compran</option>
+            <option value="Volumen">Volumen</option>
+            <option value="Factura o permisos">Factura o permisos</option>
+            <option value="Plazos de pago">Plazos de pago</option>
+            <option value="Precio">Precio</option>
+            <option value="Otra">Otra</option>
+          </select>
+        </div>
+
+        <div class="field" style="margin-top:16px;">
+          <label class="field-label" for="h4_ventas_temp_alta"><span class="q-code">H4</span>¿Cómo cambian sus ventas en temporada alta de turismo? <span class="req-star">*</span></label>
+          <select id="h4_ventas_temp_alta" name="h4_ventas_temp_alta" data-required="true">
+            <option value="">Seleccione opción</option>
+            <option value="Bajan">Bajan</option>
+            <option value="Igual">Igual</option>
+            <option value="Suben un poco">Suben un poco</option>
+            <option value="Suben mucho">Suben mucho</option>
+          </select>
+        </div>
+
+        <div class="field-grid" style="margin-top:16px;">
+          <div class="field">
+            <label class="field-label" for="h5_total_trabajadores"><span class="q-code">H5</span>¿Cuántas personas trabajan en el negocio? <span class="req-star">*</span></label>
+            <input type="number" id="h5_total_trabajadores" name="h5_total_trabajadores" min="0" step="1" placeholder="Ej. 4" data-required="true">
+          </div>
+          <div class="field">
+            <label class="field-label" for="h5_viven_canton"><span class="q-code">H5</span>¿Cuántas viven en el cantón? <span class="req-star">*</span></label>
+            <input type="number" id="h5_viven_canton" name="h5_viven_canton" min="0" step="1" placeholder="Ej. 4" data-required="true">
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SECCIÓN I: CIERRE                                            -->
+      <!-- ============================================================ -->
+      <section class="card" id="sec-I">
+        <div class="card-header">
+          <span class="section-tag">Cierre</span>
+          <h2>Comentarios finales y control de entrevista</h2>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="i1_comentario_final"><span class="q-code">I1</span>¿Hay algo importante sobre el turismo en Sarapiquí que no le preguntamos?</label>
+          <textarea id="i1_comentario_final" name="i1_comentario_final" placeholder="Comentario abierto (opcional)"></textarea>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <fieldset>
+              <legend class="field-label"><span class="q-code">I2</span>¿Quiere recibir los resultados? <span class="req-star">*</span></legend>
+              <div class="choice-grid compact">
+                <label class="choice-item"><input type="radio" name="i2_recibir_resultados" value="Sí" data-required="true" required><span>Sí</span></label>
+                <label class="choice-item"><input type="radio" name="i2_recibir_resultados" value="No"><span>No</span></label>
+              </div>
+            </fieldset>
+          </div>
+
+          <div class="field">
+            <fieldset>
+              <legend class="field-label"><span class="q-code">I2</span>¿Podemos contactarle de nuevo? <span class="req-star">*</span></legend>
+              <div class="choice-grid compact">
+                <label class="choice-item"><input type="radio" name="i2_contactar_nuevo" value="Sí" data-required="true" required><span>Sí</span></label>
+                <label class="choice-item"><input type="radio" name="i2_contactar_nuevo" value="No"><span>No</span></label>
+              </div>
+            </fieldset>
+          </div>
+        </div>
+        <p class="legal-note" style="margin-bottom:18px;">Recordatorio: si respondió «Sí», anote el correo o teléfono en la hoja de contacto aparte junto con el número de folio.</p>
+
+        <div class="field">
+          <label class="field-label" for="i3_fuente_respuestas"><span class="q-code">I3</span>Para la persona encuestadora: ¿consultó registros o respondió de memoria? <span class="req-star">*</span></label>
+          <select id="i3_fuente_respuestas" name="i3_fuente_respuestas" data-required="true" required>
+            <option value="">Seleccione opción</option>
+            <option value="Registros">Registros</option>
+            <option value="Memoria">Memoria</option>
+            <option value="Ambos">Ambos</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Actions -->
+      <div class="actions-bar">
+        <button type="button" id="clearDraftBtn" class="btn btn-ghost-danger">Limpiar borrador local</button>
+        <button type="submit" id="submitBtn" class="btn btn-primary">Enviar encuesta</button>
+      </div>
+    </form>
+
+    <!-- ============================================================ -->
+    <!-- PANTALLA DE CONFIRMACIÓN                                     -->
+    <!-- ============================================================ -->
+    <section id="confirmationView" class="card confirmation-card" hidden>
+      <div class="check-circle" aria-hidden="true">✓</div>
+      <h2>¡Encuesta registrada con éxito!</h2>
+      <p style="color:var(--text-secondary);max-width:48ch;margin:0 auto;">Las respuestas se guardaron correctamente en Google Sheets (<strong>DatosEncuestaPrueba</strong>) y se limpió el borrador temporal de este dispositivo.</p>
+
+      <div class="confirmation-meta">
+        <span class="meta-chip" id="confId">ID: —</span>
+        <span class="meta-chip" id="confTime">Fecha: —</span>
+        <span class="meta-chip" id="confFolio">Folio: —</span>
+      </div>
+
+      <div class="confirmation-actions">
+        <button type="button" id="downloadPdfBtn" class="btn btn-primary">Descargar resumen en PDF</button>
+        <button type="button" id="newSurveyBtn" class="btn btn-secondary">Iniciar nueva encuesta</button>
+      </div>
+
+      <div id="printSummary"></div>
+    </section>
+  </main>
+
+  <script>
+    /* ========================================================================
+       CONFIGURACIÓN DE CONEXIÓN CON GOOGLE APPS SCRIPT
+       Pega aquí la URL de tu Web App publicada (/exec).
+       ======================================================================== */
+    const DEFAULT_SCRIPT_URL = 'PEGA_AQUI_TU_URL_DE_APPS_SCRIPT';
+
+    const STORAGE_DRAFT_KEY = 'sarapiqui_encuesta_v1_draft';
+    const STORAGE_API_KEY = 'sarapiqui_apps_script_url';
+
+    const RUBROS = [
+      { key: 'salarios', label: 'Salarios y cargas sociales' },
+      { key: 'alimentos', label: 'Alimentos y bebidas' },
+      { key: 'servicios_pub', label: 'Electricidad, agua y combustible' },
+      { key: 'mantenimiento', label: 'Mantenimiento y suministros' },
+      { key: 'servicios_cont', label: 'Servicios contratados (guías, transporte, contabilidad)' },
+      { key: 'alquiler', label: 'Alquiler del local o terreno' },
+      { key: 'comisiones', label: 'Comisiones a plataformas y agencias' },
+      { key: 'publicidad', label: 'Publicidad, internet y programas' },
+      { key: 'seguros', label: 'Seguros' },
+      { key: 'impuestos', label: 'Impuestos, patentes y permisos' },
+      { key: 'otros', label: 'Otros' },
+    ];
+
+    const OBSTACULOS = [
+      'Falta de demanda',
+      'Costos',
+      'Crédito',
+      'Personal',
+      'Carreteras o servicios públicos',
+      'Trámites',
+      'Inseguridad',
+      'Competencia informal',
+      'Tipo de cambio',
+      'Otro',
+    ];
+
+    const ALL_FIELD_LABELS = {
+      marca_temporal: 'Marca temporal',
+      id_respuesta: 'ID de respuesta',
+      consentimiento: 'Consentimiento informado',
+      a1_folio: 'A1. Folio',
+      a1_nombre_empresa: 'A1. Nombre comercial / referencia',
+      a1_fecha: 'A1. Fecha',
+      a1_encuestadora: 'A1. Persona encuestadora',
+      a1_fuente: 'A1. Origen del negocio',
+      a2_distrito: 'A2. Distrito',
+      a3_cargo: 'A3. Cargo de quien responde',
+      a3_cargo_otro: 'A3. Otro cargo',
+      a4_opero_6m: 'A4. Operó al menos 6 meses en 2026',
+      a5_actividad: 'A5. Actividad principal',
+      a6_pct_turismo: 'A6. % de ventas provenientes de turismo',
+      b1_anio_inicio: 'B1. Año de inicio de operaciones',
+      b2_constitucion: 'B2. Constitución del negocio',
+      b3_registros: 'B3. Registros con los que cuenta',
+      b4_actividad_patente: 'B4. Actividad en patente municipal',
+      b4_actividad_hacienda: 'B4. Actividad en Hacienda',
+      b5_residencia_duenos: 'B5. Residencia de la mayoría de dueños',
+      b6_pct_capital_extranjero: 'B6. % de capital extranjero',
+      b7_franquicia: 'B7. Franquicia, marca o contrato de administración',
+      c1_meses_abierto: 'C1. Meses abierto en 2026',
+      c2_habitaciones: 'C2. Habitaciones disponibles',
+      c2_ocupacion_alta: 'C2. Ocupación temporada alta (%)',
+      c2_ocupacion_baja: 'C2. Ocupación temporada baja (%)',
+      c3_ventas_2026: 'C3. Ventas totales 2026',
+      c4_pct_extranjeros: 'C4. % ventas a turistas extranjeros',
+      c5_ventas_vs_2025: 'C5. Ventas 2026 vs 2025',
+      c5_ventas_vs_2019: 'C5. Ventas 2026 vs 2019',
+      c6_canal_directo: 'C6. Canal directo (de ₡100)',
+      c6_canal_plataformas: 'C6. Plataformas digitales (de ₡100)',
+      c6_canal_agencias_nac: 'C6. Agencias nacionales (de ₡100)',
+      c6_canal_agencias_ext: 'C6. Agencias del exterior (de ₡100)',
+      c7_comision_directo: 'C7. Comisión canal directo (%)',
+      c7_comision_plataformas: 'C7. Comisión plataformas (%)',
+      c7_comision_agencias_nac: 'C7. Comisión agencias nacionales (%)',
+      c7_comision_agencias_ext: 'C7. Comisión agencias exterior (%)',
+      c8_pct_dolares: 'C8. % cobrado en dólares',
+      d3_subio_1: 'D3. Rubro que más subió (1.º)',
+      d3_subio_2: 'D3. Rubro que más subió (2.º)',
+      d3_subio_3: 'D3. Rubro que más subió (3.º)',
+      d4_razon_fuera: 'D4. Razón principal de compra fuera del cantón',
+      d4_razon_fuera_otra: 'D4. Otra razón de compra fuera',
+      e1_emp_alta: 'E1. Personal en temporada alta',
+      e1_emp_baja: 'E1. Personal en temporada baja',
+      e2_mujeres: 'E2. Mujeres trabajando hoy',
+      e2_viven_canton: 'E2. Personas que viven en el cantón',
+      e2_aseguradas: 'E2. Personas aseguradas',
+      e3_permanentes: 'E3. Personal permanente',
+      e3_temporales: 'E3. Personal temporal o por horas',
+      e4_puesto_comun: 'E4. Puesto más común',
+      e4_salario_bruto: 'E4. Salario bruto mensual habitual (₡)',
+      e5_puestos_dificiles: 'E5. Puestos difíciles de llenar',
+      e5_motivo_dificultad: 'E5. Motivo de dificultad',
+      e6_capacitacion: 'E6. Capacitación prioritaria',
+      e6_capacitacion_otra: 'E6. Otra capacitación',
+      f1_margen_operativo: 'F1. Margen operativo por ₡100 vendidos',
+      f2_prestamos: 'F2. Préstamos actuales del negocio',
+      f3_pct_cuotas: 'F3. Cuotas de préstamos por ₡100 vendidos',
+      f4_obligaciones_pandemia: 'F4. Obligaciones de pandemia',
+      f5_pct_inversion: 'F5. Inversión en equipo/instalaciones por ₡100',
+      f6_destino_ganancias: 'F6. Destino principal de ganancias',
+      f7_credito_24m: 'F7. Solicitud de crédito últimos 24 meses',
+      g1_num_proveedores_canton: 'G1. Proveedores regulares del cantón',
+      g2_productos_canton: 'G2. Productos/servicios comprados en el cantón',
+      g3_recomienda: 'G3. Recomienda otros negocios turísticos',
+      g3_comision: 'G3. Modalidad de comisión',
+      g4_gustaria_comprar: 'G4. Qué le gustaría comprar en el cantón',
+      g5_obstaculo_1: 'G5. Obstáculo principal (1.º)',
+      g5_obstaculo_2: 'G5. Segundo obstáculo (2.º)',
+      h1_actividad_no_tur: 'H1. Actividad del negocio no turístico',
+      h2_vendio_turisticas: 'H2. Vendió a empresas turísticas en 2026',
+      h3_pct_empresas_tur: 'H3. Ventas a empresas turísticas (de ₡100)',
+      h3_pct_turistas_dir: 'H3. Ventas directas a turistas (de ₡100)',
+      h4_ventas_temp_alta: 'H4. Cambio de ventas en temporada alta',
+      h5_total_trabajadores: 'H5. Total de trabajadores',
+      h5_viven_canton: 'H5. Trabajadores que viven en el cantón',
+      h6_razon_no_vende: 'H6. Razón por la que no vende a empresas turísticas',
+      i1_comentario_final: 'I1. Comentario final',
+      i2_recibir_resultados: 'I2. Desea recibir resultados',
+      i2_contactar_nuevo: 'I2. Autoriza nuevo contacto',
+      i3_fuente_respuestas: 'I3. Fuente de las respuestas (encuestadora)',
+    };
+
+    RUBROS.forEach((r) => {
+      ALL_FIELD_LABELS[`d1_${r.key}`] = `D1. Gasto en ${r.label} (de ₡100)`;
+      ALL_FIELD_LABELS[`d2_${r.key}_canton`] = `D2. ${r.label} — Cantón (%)`;
+      ALL_FIELD_LABELS[`d2_${r.key}_pais`] = `D2. ${r.label} — Resto del país (%)`;
+      ALL_FIELD_LABELS[`d2_${r.key}_exterior`] = `D2. ${r.label} — Exterior (%)`;
+    });
+
+    const form = document.getElementById('surveyForm');
+    let lastSubmittedPayload = null;
+    let isRestoring = false;
+
+    /* ========================================================================
+       1. INICIALIZACIÓN DE TABLA D1/D2 Y SELECTS DINÁMICOS
+       ======================================================================== */
+    function buildDynamicControls() {
+      // Tabla D1 / D2
+      const tbody = document.getElementById('costTableBody');
+      tbody.innerHTML = RUBROS.map((r) => `
+        <tr data-rubro="${r.key}">
+          <th scope="row">${r.label}</th>
+          <td data-label="D1. De cada ₡100">
+            <input type="number" id="d1_${r.key}" name="d1_${r.key}" min="0" max="100" step="1" placeholder="0" class="d1-input" data-rubro="${r.key}">
+          </td>
+          <td data-label="D2. Cantón (%)">
+            <input type="number" id="d2_${r.key}_canton" name="d2_${r.key}_canton" min="0" max="100" step="1" placeholder="—" class="d2-input" data-rubro="${r.key}" disabled>
+          </td>
+          <td data-label="D2. Resto país (%)">
+            <input type="number" id="d2_${r.key}_pais" name="d2_${r.key}_pais" min="0" max="100" step="1" placeholder="—" class="d2-input" data-rubro="${r.key}" disabled>
+          </td>
+          <td data-label="D2. Exterior (%)">
+            <input type="number" id="d2_${r.key}_exterior" name="d2_${r.key}_exterior" min="0" max="100" step="1" placeholder="—" class="d2-input" data-rubro="${r.key}" disabled>
+          </td>
+          <td data-label="Suma D2">
+            <span class="d2-row-sum" id="d2sum_${r.key}">—</span>
+          </td>
+        </tr>
+      `).join('');
+
+      // Selects D3
+      document.querySelectorAll('.rubro-select').forEach((sel) => {
+        sel.innerHTML = '<option value="">Seleccione rubro</option>' +
+          RUBROS.map((r) => `<option value="${r.label}">${r.label}</option>`).join('');
+      });
+
+      // Selects G5
+      document.querySelectorAll('.obstaculo-select').forEach((sel) => {
+        sel.innerHTML = '<option value="">Seleccione obstáculo</option>' +
+          OBSTACULOS.map((o) => `<option value="${o}">${o}</option>`).join('');
+      });
+
+      // Default date = today (Costa Rica)
+      const dateInput = document.getElementById('a1_fecha');
+      if (!dateInput.value) {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        dateInput.value = `${yyyy}-${mm}-${dd}`;
+      }
+    }
+
+    /* ========================================================================
+       2. UTILIDADES DE LECTURA / LIMPIEZA / VISIBILIDAD
+       ======================================================================== */
+    function getRadioValue(name) {
+      const checked = form.querySelector(`input[type="radio"][name="${name}"]:checked`);
+      return checked ? checked.value : '';
+    }
+
+    function getCheckboxValues(name) {
+      return [...form.querySelectorAll(`input[type="checkbox"][name="${name}"]:checked`)].map((cb) => cb.value);
+    }
+
+    function getVal(id) {
+      const el = document.getElementById(id);
+      return el ? el.value.trim() : '';
+    }
+
+    function clearInputsInside(container) {
+      container.querySelectorAll('input, select, textarea').forEach((el) => {
+        if (el.type === 'radio' || el.type === 'checkbox') {
+          el.checked = false;
+        } else {
+          el.value = '';
+        }
+        el.classList.remove('user-invalid-fallback');
+        el.setAttribute('aria-invalid', 'false');
+      });
+    }
+
+    function setSectionVisible(el, visible) {
+      if (!el) return;
+      const wasVisible = !el.hidden;
+      el.hidden = !visible;
+
+      el.querySelectorAll('[data-required="true"]').forEach((ctrl) => {
+        if (visible) {
+          // Only mark required if all ancestors inside form are also visible
+          if (!ctrl.closest('[hidden]')) {
+            ctrl.setAttribute('required', '');
+          }
+        } else {
+          ctrl.removeAttribute('required');
+        }
+      });
+
+      // Limpiar valores si se oculta tras cambiar una respuesta previa
+      if (wasVisible && !visible && !isRestoring) {
+        clearInputsInside(el);
+      }
+    }
+
+    /* ========================================================================
+       3. MOTOR DE SALTOS CONDICIONALES
+       ======================================================================== */
+    function evaluateSkipLogic() {
+      const consentimiento = getRadioValue('consentimiento');
+      const acepto = consentimiento === 'Sí, acepta';
+      const rechazo = consentimiento === 'No acepta';
+
+      document.getElementById('noticeRechazo').hidden = !rechazo;
+
+      const bloqueAConsentido = document.getElementById('bloque-A-consentido');
+      setSectionVisible(bloqueAConsentido, acepto);
+
+      const a3Cargo = getVal('a3_cargo');
+      setSectionVisible(document.getElementById('wrap-a3_cargo_otro'), acepto && a3Cargo === 'Otro');
+
+      const a4 = getRadioValue('a4_opero_6m');
+      const finPorA4 = acepto && a4 === 'No';
+      document.getElementById('noticeA4Fin').hidden = !finPorA4;
+
+      const continuaTrasA4 = acepto && a4 === 'Sí';
+      setSectionVisible(document.getElementById('bloque-A5-A6'), continuaTrasA4);
+
+      const a5 = getVal('a5_actividad');
+      const esNoTuristica = continuaTrasA4 && a5 === 'No turística';
+      const esTuristica = continuaTrasA4 && a5 !== '' && a5 !== 'No turística';
+      const esHospedaje = esTuristica && (a5 === 'Hospedaje' || a5 === 'Alquiler de corto plazo');
+
+      // Sección B: B1–B3 siempre si continúa tras A4; B4–B7 solo si turística
+      setSectionVisible(document.getElementById('sec-B'), continuaTrasA4);
+      setSectionVisible(document.getElementById('bloque-B4-B7'), esTuristica);
+      document.getElementById('secB-desc').textContent = esNoTuristica
+        ? 'Negocio no turístico: responda únicamente B1 a B3 y continúe con el Módulo H.'
+        : 'Características generales, constitución y propiedad del negocio.';
+
+      // Secciones C, D, E, F, G: solo empresas turísticas
+      setSectionVisible(document.getElementById('sec-C'), esTuristica);
+      setSectionVisible(document.getElementById('bloque-C2'), esHospedaje);
+
+      // C7 dinámico según canales > 0 en C6
+      const c6Vals = {
+        directo: parseFloat(getVal('c6_canal_directo')) || 0,
+        plataformas: parseFloat(getVal('c6_canal_plataformas')) || 0,
+        agencias_nac: parseFloat(getVal('c6_canal_agencias_nac')) || 0,
+        agencias_ext: parseFloat(getVal('c6_canal_agencias_ext')) || 0,
+      };
+      const anyC6 = Object.values(c6Vals).some((v) => v > 0);
+      setSectionVisible(document.getElementById('bloque-C7'), esTuristica && anyC6);
+      setSectionVisible(document.getElementById('wrap-c7_directo'), esTuristica && c6Vals.directo > 0);
+      setSectionVisible(document.getElementById('wrap-c7_plataformas'), esTuristica && c6Vals.plataformas > 0);
+      setSectionVisible(document.getElementById('wrap-c7_agencias_nac'), esTuristica && c6Vals.agencias_nac > 0);
+      setSectionVisible(document.getElementById('wrap-c7_agencias_ext'), esTuristica && c6Vals.agencias_ext > 0);
+
+      // Sección D y D2 por rubro
+      setSectionVisible(document.getElementById('sec-D'), esTuristica);
+      RUBROS.forEach((r) => {
+        const d1Val = parseFloat(getVal(`d1_${r.key}`)) || 0;
+        const active = esTuristica && d1Val > 0;
+        ['canton', 'pais', 'exterior'].forEach((loc) => {
+          const inp = document.getElementById(`d2_${r.key}_${loc}`);
+          const wasEnabled = !inp.disabled;
+          inp.disabled = !active;
+          inp.placeholder = active ? '0' : '—';
+          if (wasEnabled && !active && !isRestoring) {
+            inp.value = '';
+          }
+        });
+      });
+      setSectionVisible(document.getElementById('wrap-d4_razon_fuera_otra'), esTuristica && getVal('d4_razon_fuera') === 'Otra');
+
+      // Sección E
+      setSectionVisible(document.getElementById('sec-E'), esTuristica);
+      setSectionVisible(document.getElementById('wrap-e5_motivo'), esTuristica && getVal('e5_puestos_dificiles').length > 0);
+      const e6Selected = getCheckboxValues('e6_capacitacion');
+      setSectionVisible(document.getElementById('wrap-e6_otra'), esTuristica && e6Selected.includes('Otra'));
+
+      // Sección F
+      setSectionVisible(document.getElementById('sec-F'), esTuristica);
+      const f2Selected = getCheckboxValues('f2_prestamos');
+      const tienePrestamos = f2Selected.some((v) => v !== 'No');
+      setSectionVisible(document.getElementById('wrap-f3'), esTuristica && tienePrestamos);
+
+      // Sección G
+      setSectionVisible(document.getElementById('sec-G'), esTuristica);
+      const g1Val = parseFloat(getVal('g1_num_proveedores_canton'));
+      setSectionVisible(document.getElementById('wrap-g2'), esTuristica && !Number.isNaN(g1Val) && g1Val > 0);
+      const g3 = getVal('g3_recomienda');
+      setSectionVisible(document.getElementById('wrap-g3_comision'), esTuristica && (g3 === 'A veces' || g3 === 'Con frecuencia'));
+
+      // Sección H (No turística)
+      setSectionVisible(document.getElementById('sec-H'), esNoTuristica);
+      const h2 = getVal('h2_vendio_turisticas');
+      setSectionVisible(document.getElementById('wrap-h3_empresas'), esNoTuristica && h2 !== 'Nunca');
+      setSectionVisible(document.getElementById('wrap-h6'), esNoTuristica && h2 === 'Nunca');
+
+      // Verificación cruzada H3 vs A6
+      const h3Note = document.getElementById('h3CheckNote');
+      if (esNoTuristica) {
+        const a6Num = parseFloat(getVal('a6_pct_turismo'));
+        const h3Emp = parseFloat(getVal('h3_pct_empresas_tur')) || 0;
+        const h3Dir = parseFloat(getVal('h3_pct_turistas_dir')) || 0;
+        const h3Sum = h3Emp + h3Dir;
+        if (!Number.isNaN(a6Num) && (getVal('h3_pct_empresas_tur') !== '' || getVal('h3_pct_turistas_dir') !== '')) {
+          h3Note.hidden = false;
+          h3Note.innerHTML = h3Sum === a6Num
+            ? `<div><strong>Consistencia verificada:</strong> H3 (${h3Emp}% empresas + ${h3Dir}% turistas = ${h3Sum}%) coincide con A6 (${a6Num}%).</div>`
+            : `<div><strong>Nota de verificación (H3 vs A6):</strong> la suma en H3 es <strong>${h3Sum}%</strong>, mientras que en A6 indicó <strong>${a6Num}%</strong>. Verifique si corresponde ajustar alguno.</div>`;
+        } else {
+          h3Note.hidden = true;
+        }
+      } else {
+        h3Note.hidden = true;
+      }
+
+      // Sección I (Cierre): visible si continúa tras A4
+      setSectionVisible(document.getElementById('sec-I'), continuaTrasA4);
+
+      updateLiveSums();
+      updateProgress();
+    }
+
+    function updateLiveSums() {
+      // C6 sum
+      const c6Sum = ['c6_canal_directo', 'c6_canal_plataformas', 'c6_canal_agencias_nac', 'c6_canal_agencias_ext']
+        .reduce((acc, id) => acc + (parseFloat(getVal(id)) || 0), 0);
+      const c6Pill = document.getElementById('c6SumPill');
+      c6Pill.textContent = `${c6Sum} / 100`;
+      c6Pill.className = 'sum-pill ' + (c6Sum === 100 ? 'ok' : c6Sum > 100 ? 'over' : c6Sum > 0 ? 'warn' : '');
+
+      // D1 & D2 sums
+      let d1Total = 0;
+      RUBROS.forEach((r) => {
+        const d1Val = parseFloat(getVal(`d1_${r.key}`)) || 0;
+        d1Total += d1Val;
+        const sumEl = document.getElementById(`d2sum_${r.key}`);
+        if (d1Val > 0) {
+          const s = (parseFloat(getVal(`d2_${r.key}_canton`)) || 0)
+                  + (parseFloat(getVal(`d2_${r.key}_pais`)) || 0)
+                  + (parseFloat(getVal(`d2_${r.key}_exterior`)) || 0);
+          sumEl.textContent = `${s}%`;
+          sumEl.className = 'd2-row-sum ' + (s === 100 ? 'ok' : s > 100 ? 'over' : 'warn');
+        } else {
+          sumEl.textContent = '—';
+          sumEl.className = 'd2-row-sum';
+        }
+      });
+
+      const d1Pill = document.getElementById('d1SumPill');
+      d1Pill.textContent = `${d1Total} / 100`;
+      d1Pill.className = 'sum-pill ' + (d1Total === 100 ? 'ok' : d1Total > 100 ? 'over' : d1Total > 0 ? 'warn' : '');
+    }
+
+    function updateProgress() {
+      const visibleRequired = [...form.querySelectorAll('[required]')].filter((el) => !el.closest('[hidden]') && !el.disabled);
+      const groups = new Set();
+      let total = 0;
+      let filled = 0;
+
+      visibleRequired.forEach((el) => {
+        if (el.type === 'radio') {
+          if (groups.has(el.name)) return;
+          groups.add(el.name);
+          total++;
+          if (getRadioValue(el.name)) filled++;
+        } else {
+          total++;
+          if (el.value.trim() !== '') filled++;
+        }
+      });
+
+      const pct = total > 0 ? Math.round((filled / total) * 100) : 0;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+    }
+
+    /* ========================================================================
+       4. CHECKBOXES EXCLUSIVOS ("Ninguno", "No", "Prefiere no responder")
+       ======================================================================== */
+    form.addEventListener('change', (e) => {
+      const target = e.target;
+      if (target.type === 'checkbox') {
+        const group = [...form.querySelectorAll(`input[type="checkbox"][name="${target.name}"]`)];
+        if (target.checked) {
+          if (target.dataset.exclusive === 'true') {
+            group.forEach((cb) => { if (cb !== target) cb.checked = false; });
+          } else {
+            group.forEach((cb) => { if (cb.dataset.exclusive === 'true') cb.checked = false; });
+          }
+        }
+      }
+      evaluateSkipLogic();
+      saveDraftToLocalStorage();
+    });
+
+    form.addEventListener('input', () => {
+      evaluateSkipLogic();
+      saveDraftToLocalStorage();
+    });
+
+    /* ========================================================================
+       5. GUARDADO AUTOMÁTICO EN LOCALSTORAGE
+       ======================================================================== */
+    function serializeDraft() {
+      const draft = {};
+      form.querySelectorAll('input, select, textarea').forEach((el) => {
+        if (!el.name) return;
+        if (el.type === 'radio') {
+          if (el.checked) draft[el.name] = el.value;
+        } else if (el.type === 'checkbox') {
+          if (!Array.isArray(draft[el.name])) draft[el.name] = [];
+          if (el.checked) draft[el.name].push(el.value);
+        } else {
+          draft[el.name] = el.value;
+        }
+      });
+      return draft;
+    }
+
+    let saveFeedbackTimer;
+    function saveDraftToLocalStorage() {
+      if (isRestoring) return;
+      try {
+        localStorage.setItem(STORAGE_DRAFT_KEY, JSON.stringify(serializeDraft()));
+        const pill = document.getElementById('autosavePill');
+        pill.textContent = '✓ Guardado en este dispositivo';
+        pill.classList.add('saved');
+        clearTimeout(saveFeedbackTimer);
+        saveFeedbackTimer = setTimeout(() => {
+          pill.textContent = 'Guardado local activo';
+          pill.classList.remove('saved');
+        }, 1800);
+      } catch (err) {
+        console.warn('No se pudo guardar en localStorage:', err);
+      }
+    }
+
+    function restoreDraftFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_DRAFT_KEY);
+        if (!raw) return;
+        const draft = JSON.parse(raw);
+        isRestoring = true;
+
+        Object.entries(draft).forEach(([name, value]) => {
+          const controls = form.querySelectorAll(`[name="${CSS.escape(name)}"]`);
+          if (!controls.length) return;
+          const first = controls[0];
+          if (first.type === 'radio') {
+            controls.forEach((r) => { r.checked = r.value === value; });
+          } else if (first.type === 'checkbox') {
+            const arr = Array.isArray(value) ? value : [];
+            controls.forEach((cb) => { cb.checked = arr.includes(cb.value); });
+          } else {
+            first.value = value ?? '';
+          }
+        });
+
+        evaluateSkipLogic();
+        isRestoring = false;
+        const pill = document.getElementById('autosavePill');
+        pill.textContent = '✓ Avance recuperado';
+        pill.classList.add('saved');
+      } catch (err) {
+        isRestoring = false;
+        console.warn('No se pudo restaurar el borrador:', err);
+      }
+    }
+
+    document.getElementById('clearDraftBtn').addEventListener('click', () => {
+      if (!confirm('¿Seguro que desea borrar todas las respuestas guardadas en este dispositivo?')) return;
+      localStorage.removeItem(STORAGE_DRAFT_KEY);
+      form.reset();
+      buildDynamicControls();
+      evaluateSkipLogic();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    /* ========================================================================
+       6. ACCESIBILIDAD Y VALIDACIÓN POST-INTERACCIÓN (Modern Web Guidance)
+       ======================================================================== */
+    const announcer = document.createElement('div');
+    announcer.setAttribute('aria-live', 'polite');
+    announcer.className = 'visually-hidden';
+    document.body.append(announcer);
+
+    function syncFieldAria(el) {
+      if (!el.matches?.('input, select, textarea')) return;
+      const invalid = el.matches(':user-invalid') || el.classList.contains('user-invalid-fallback');
+      el.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+      const errorId = el.dataset.error;
+      if (errorId) {
+        const ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter((id) => id && id !== errorId);
+        if (invalid) ids.push(errorId);
+        if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+        else el.removeAttribute('aria-describedby');
+      }
+    }
+
+    form.addEventListener('blur', (e) => syncFieldAria(e.target), true);
+    form.addEventListener('input', (e) => {
+      if (e.target.classList.contains('user-invalid-fallback') && e.target.validity.valid) {
+        e.target.classList.remove('user-invalid-fallback');
+      }
+      syncFieldAria(e.target);
+    });
+
+    /* ========================================================================
+       7. CONSTRUCCIÓN DEL PAYLOAD Y ENVÍO A GOOGLE SHEETS
+       ======================================================================== */
+    function getScriptUrl() {
+      const saved = localStorage.getItem(STORAGE_API_KEY);
+      if (saved && saved.startsWith('http')) return saved.trim();
+      if (DEFAULT_SCRIPT_URL && DEFAULT_SCRIPT_URL.startsWith('http')) return DEFAULT_SCRIPT_URL.trim();
+      return '';
+    }
+
+    function buildSubmissionPayload() {
+      const now = new Date();
+      const id = 'SAR-' + now.toISOString().replace(/[-:T.Z]/g, '').slice(0, 14) + '-' +
+        Math.random().toString(36).substring(2, 6).toUpperCase();
+
+      const payload = {
+        marca_temporal: now.toISOString(),
+        id_respuesta: id,
+      };
+
+      const seenNames = new Set();
+      form.querySelectorAll('input, select, textarea').forEach((el) => {
+        if (!el.name || seenNames.has(el.name)) return;
+        seenNames.add(el.name);
+
+        const controls = [...form.querySelectorAll(`[name="${CSS.escape(el.name)}"]`)];
+        const isHidden = controls.every((c) => Boolean(c.closest('[hidden]')) || c.disabled);
+
+        if (isHidden) {
+          payload[el.name] = 'N/A';
+          return;
+        }
+
+        if (el.type === 'radio') {
+          payload[el.name] = getRadioValue(el.name) || '';
+        } else if (el.type === 'checkbox') {
+          payload[el.name] = getCheckboxValues(el.name).join('; ');
+        } else {
+          payload[el.name] = el.value.trim();
+        }
+      });
+
+      return payload;
+    }
+
+    function showGlobalError(msg) {
+      const box = document.getElementById('globalError');
+      if (!msg) {
+        box.hidden = true;
+        box.textContent = '';
+        return;
+      }
+      box.hidden = false;
+      box.textContent = msg;
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      announcer.textContent = msg;
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showGlobalError('');
+
+      // 1. Validar campos visibles obligatorios
+      let firstInvalid = null;
+      const visibleRequired = [...form.querySelectorAll('[required]')].filter((el) => !el.closest('[hidden]') && !el.disabled);
+
+      visibleRequired.forEach((el) => {
+        if (!el.checkValidity()) {
+          el.classList.add('user-invalid-fallback');
+          syncFieldAria(el);
+          if (!firstInvalid) firstInvalid = el;
+        }
+      });
+
+      // Validar checkboxes obligatorios (B3 si visible)
+      const secBVisible = !document.getElementById('sec-B').hidden;
+      const b3Err = document.getElementById('err-b3_registros');
+      if (secBVisible && getCheckboxValues('b3_registros').length === 0) {
+        b3Err.style.display = 'block';
+        if (!firstInvalid) firstInvalid = form.querySelector('input[name="b3_registros"]');
+      } else {
+        b3Err.style.display = '';
+      }
+
+      if (firstInvalid) {
+        firstInvalid.focus({ preventScroll: false });
+        firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showGlobalError('Por favor complete todos los campos obligatorios marcados antes de enviar.');
+        return;
+      }
+
+      // 2. Verificar URL del Web App
+      const scriptUrl = getScriptUrl();
+      if (!scriptUrl) {
+        document.getElementById('configPanel').hidden = false;
+        document.getElementById('toggleConfigBtn').setAttribute('aria-expanded', 'true');
+        showGlobalError('Falta configurar la URL del Web App de Google Apps Script. Péguela en el panel «Conexión API» arriba o en la variable DEFAULT_SCRIPT_URL.');
+        return;
+      }
+
+      const payload = buildSubmissionPayload();
+      const submitBtn = document.getElementById('submitBtn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Enviando respuestas...';
+
+      try {
+        const res = await fetch(scriptUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || `Error del servidor (${res.status})`);
+        }
+
+        payload.id_respuesta = data.id_respuesta || payload.id_respuesta;
+        payload.marca_temporal = data.marca_temporal || payload.marca_temporal;
+        lastSubmittedPayload = payload;
+
+        // Limpiar borrador local tras envío exitoso
+        localStorage.removeItem(STORAGE_DRAFT_KEY);
+
+        // Mostrar pantalla de confirmación
+        document.getElementById('confId').textContent = `ID: ${payload.id_respuesta}`;
+        document.getElementById('confTime').textContent = `Registrado: ${new Date(payload.marca_temporal).toLocaleString('es-CR')}`;
+        document.getElementById('confFolio').textContent = `Folio: ${payload.a1_folio || '—'}`;
+        buildPrintSummary(payload);
+
+        form.hidden = true;
+        document.getElementById('confirmationView').hidden = false;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        showGlobalError(`No se pudo enviar la encuesta: ${err.message}. Sus respuestas siguen guardadas en este dispositivo para que pueda reintentar.`);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Enviar encuesta';
+      }
+    });
+
+    /* ========================================================================
+       8. GENERACIÓN DE RESUMEN EN PDF (jsPDF + Fallback Print)
+       ======================================================================== */
+    function buildPrintSummary(payload) {
+      const rows = Object.entries(payload)
+        .filter(([, v]) => v !== '' && v !== 'N/A')
+        .map(([k, v]) => `<tr><th>${ALL_FIELD_LABELS[k] || k}</th><td>${String(v).replace(/</g, '&lt;')}</td></tr>`)
+        .join('');
+      document.getElementById('printSummary').innerHTML = `
+        <h3>Resumen de respuestas — Encuesta a Empresas de Sarapiquí</h3>
+        <table><tbody>${rows}</tbody></table>
+      `;
+    }
+
+    document.getElementById('downloadPdfBtn').addEventListener('click', () => {
+      if (!lastSubmittedPayload) return;
+
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        window.print();
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+      const marginX = 46;
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const usableW = pageWidth - marginX * 2;
+      let y = 52;
+
+      // Encabezado Apple-clean
+      doc.setFillColor(29, 29, 31);
+      doc.rect(0, 0, pageWidth, 74, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(16);
+      doc.text('Encuesta a Empresas de Sarapiquí — Resumen', marginX, 34);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      doc.setTextColor(210, 210, 215);
+      doc.text(`ID: ${lastSubmittedPayload.id_respuesta}   |   Folio: ${lastSubmittedPayload.a1_folio || '—'}   |   Fecha: ${new Date(lastSubmittedPayload.marca_temporal).toLocaleString('es-CR')}`, marginX, 54);
+
+      y = 98;
+      const entries = Object.entries(lastSubmittedPayload).filter(([k, v]) =>
+        k !== 'marca_temporal' && k !== 'id_respuesta' && v !== '' && v !== 'N/A'
+      );
+
+      entries.forEach(([key, val], idx) => {
+        const label = ALL_FIELD_LABELS[key] || key;
+        const valText = String(val);
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9.5);
+        const labelLines = doc.splitTextToSize(label, usableW * 0.48);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9.5);
+        const valLines = doc.splitTextToSize(valText, usableW * 0.48);
+
+        const rowHeight = Math.max(labelLines.length, valLines.length) * 13 + 10;
+
+        if (y + rowHeight > pageHeight - 48) {
+          doc.addPage();
+          y = 50;
+        }
+
+        if (idx % 2 === 0) {
+          doc.setFillColor(245, 245, 247);
+          doc.rect(marginX - 4, y - 10, usableW + 8, rowHeight, 'F');
+        }
+
+        doc.setTextColor(29, 29, 31);
+        doc.setFont('helvetica', 'bold');
+        doc.text(labelLines, marginX, y + 2);
+
+        doc.setTextColor(60, 60, 67);
+        doc.setFont('helvetica', 'normal');
+        doc.text(valLines, marginX + usableW * 0.52, y + 2);
+
+        y += rowHeight;
+      });
+
+      const fileName = `Encuesta_Sarapiqui_${(lastSubmittedPayload.a1_folio || lastSubmittedPayload.id_respuesta).replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`;
+      doc.save(fileName);
+    });
+
+    document.getElementById('newSurveyBtn').addEventListener('click', () => {
+      lastSubmittedPayload = null;
+      form.reset();
+      buildDynamicControls();
+      evaluateSkipLogic();
+      document.getElementById('confirmationView').hidden = true;
+      form.hidden = false;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    /* ========================================================================
+       9. PANEL DE CONEXIÓN API
+       ======================================================================== */
+    const toggleConfigBtn = document.getElementById('toggleConfigBtn');
+    const configPanel = document.getElementById('configPanel');
+    const apiUrlInput = document.getElementById('apiUrlInput');
+    const apiUrlFeedback = document.getElementById('apiUrlFeedback');
+
+    toggleConfigBtn.addEventListener('click', () => {
+      const opening = configPanel.hidden;
+      configPanel.hidden = !opening;
+      toggleConfigBtn.setAttribute('aria-expanded', String(opening));
+      if (opening) apiUrlInput.value = getScriptUrl();
+    });
+
+    document.getElementById('saveApiUrlBtn').addEventListener('click', () => {
+      const val = apiUrlInput.value.trim();
+      if (!val || !val.startsWith('http')) {
+        apiUrlFeedback.textContent = 'Ingrese una URL válida que comience con https://';
+        apiUrlFeedback.style.color = 'var(--danger)';
+        return;
+      }
+      localStorage.setItem(STORAGE_API_KEY, val);
+      apiUrlFeedback.textContent = '✓ URL guardada correctamente en este navegador.';
+      apiUrlFeedback.style.color = 'var(--success)';
+      showGlobalError('');
+    });
+
+    /* ========================================================================
+       10. ARRANQUE
+       ======================================================================== */
+    buildDynamicControls();
+    restoreDraftFromLocalStorage();
+    evaluateSkipLogic();
+  </script>
+</body>
+</html>

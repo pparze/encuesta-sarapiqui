@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Encuesta a Empresas de Sarapiquí (CET)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #F5F5F7;
+      --surface: #FFFFFF;
+      --surface-subtle: #FAFAFC;
+      --text-primary: #1D1D1F;
+      --text-secondary: #6E6E73;
+      --text-muted: #86868B;
+      --accent: #0071E3;
+      --accent-hover: #0077ED;
+      --accent-soft: rgba(0, 113, 227, 0.08);
+      --border: rgba(0, 0, 0, 0.08);
+      --border-strong: rgba(0, 0, 0, 0.16);
+      --success: #1D8F4E;
+      --success-soft: rgba(29, 143, 78, 0.1);
+      --warning: #B25E09;
+      --warning-soft: rgba(178, 94, 9, 0.1);
+      --danger: #D93025;
+      --danger-soft: #FCE8E6;
+      --radius-card: 18px;
+      --radius-input: 12px;
+      --radius-pill: 999px;
+      --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.03);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text-primary);
+      line-height: 1.5;
+      font-size: 14.5px;
+    }
+
+    /* Sticky Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(245, 245, 247, 0.88);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.015em;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(0, 0, 0, 0.05);
+      color: var(--text-secondary);
+    }
+
+    .status-pill.live {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .status-pill.demo {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-primary);
+      border-radius: var(--radius-pill);
+      padding: 7px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s;
+      min-height: 36px;
+    }
+
+    .btn:hover { background: #EFEFF4; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 24px 72px;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .page-header h1 {
+      margin: 0 0 4px;
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .page-header p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 14.5px;
+    }
+
+    /* Config Drawer */
+    .config-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 22px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .config-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .config-row input {
+      flex: 1 1 320px;
+    }
+
+    /* Accessible Tab Navigation (Modern Web Guidance) */
+    .tablist-wrapper {
+      background: var(--surface);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      padding: 0 12px;
+      margin-bottom: 24px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tablist-wrapper::-webkit-scrollbar { display: none; }
+
+    .tablist {
+      display: flex;
+      gap: 4px;
+      min-width: max-content;
+    }
+
+    .tab-btn {
+      position: relative;
+      appearance: none;
+      background: transparent;
+      border: 0;
+      padding: 15px 18px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      color: var(--accent);
+    }
+
+    .tab-btn[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 10px 0 10px;
+      border-block-end: 3px solid var(--accent);
+      border-radius: 3px 3px 0 0;
+    }
+
+    /* Tab Panels: keep styling on inner wrapper so hidden="until-found" renders cleanly */
+    .panel-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-card);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      box-shadow: var(--shadow-card);
+      padding: 24px 26px;
+    }
+
+    .card-title {
+      margin: 0 0 4px;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .card-subtitle {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 16px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border-radius: 16px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      box-shadow: var(--shadow-card);
+      padding: 18px 20px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+    }
+
+    .chart-box {
+      position: relative;
+      height: 290px;
+      width: 100%;
+    }
+
+    /* Controls */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+
+    label.ctrl-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-primary);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-input);
+      padding: 9px 12px;
+      min-height: 42px;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.16);
+    }
+
+    /* Individual View */
+    .respondent-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .chip.accent {
+      background: var(--accent-soft);
+      color: #004A99;
+    }
+
+    .section-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+    }
+
+    .qa-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .qa-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      font-size: 13.5px;
+    }
+
+    .qa-row:last-child { border-bottom: 0; }
+
+    .qa-q {
+      color: var(--text-secondary);
+      flex: 1 1 55%;
+    }
+
+    .qa-a {
+      color: var(--text-primary);
+      font-weight: 600;
+      text-align: right;
+      flex: 1 1 45%;
+      word-break: break-word;
+    }
+
+    .qa-a.na {
+      color: var(--text-muted);
+      font-weight: 400;
+      font-style: italic;
+    }
+
+    /* Responsive Sticky Tables */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(560px, 75vh);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 13.5px;
+    }
+
+    table.data-table thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 3;
+    }
+
+    table.data-table th {
+      background: #F5F5F7;
+      color: var(--text-secondary);
+      font-weight: 600;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    table.data-table th.num,
+    table.data-table td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.data-table tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 2;
+      background: var(--surface);
+      color: var(--text-primary);
+      font-weight: 600;
+      border-right: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    table.data-table thead th:first-child {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 4;
+    }
+
+    table.data-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      white-space: nowrap;
+    }
+
+    table.data-table tfoot th,
+    table.data-table tfoot td {
+      background: #F5F5F7;
+      font-weight: 700;
+      border-top: 2px solid var(--border-strong);
+      padding: 11px 14px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-secondary);
+    }
+
+    .empty-state h3 {
+      margin: 0 0 8px;
+      color: var(--text-primary);
+      font-size: 18px;
+    }
+
+    .notice {
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 13.5px;
+      margin-bottom: 18px;
+    }
+
+    .notice-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .notice-info {
+      background: var(--accent-soft);
+      color: #004A99;
+    }
+
+    .toggle-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    @media (max-width: 640px) {
+      .container { padding: 18px 14px 56px; }
+      .card { padding: 18px 16px; }
+      .charts-grid, .section-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Dashboard · Encuesta Sarapiquí</span>
+      </div>
+      <div class="topbar-actions">
+        <span id="dataSourcePill" class="status-pill">Conectando...</span>
+        <button type="button" id="refreshBtn" class="btn btn-primary">Actualizar datos</button>
+        <button type="button" id="demoBtn" class="btn" hidden>Datos de prueba</button>
+        <button type="button" id="toggleConfigBtn" class="btn" aria-expanded="false" hidden>Conexión API</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Panel de configuración API -->
+    <section id="configPanel" class="config-panel" hidden aria-label="Configuración de conexión con Google Apps Script">
+      <strong style="font-size:14px;">URL del Web App de Google Apps Script</strong>
+      <p style="margin:4px 0 0;font-size:13px;color:var(--text-secondary);">Pega la URL pública terminada en <code>/exec</code> generada desde <strong>DatosEncuestaPrueba</strong>. Se guarda en este navegador.</p>
+      <div class="config-row">
+        <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec">
+        <button type="button" id="saveApiUrlBtn" class="btn btn-primary">Guardar y cargar</button>
+      </div>
+      <p id="apiUrlFeedback" style="margin:8px 0 0;font-size:13px;color:var(--text-secondary);"></p>
+    </section>
+
+    <div class="page-header">
+      <div>
+        <h1>Análisis de Empresas de Sarapiquí</h1>
+        <p id="lastUpdatedText">Lectura en tiempo real desde Google Sheets (DatosEncuestaPrueba · Respuestas).</p>
+      </div>
+    </div>
+
+    <div id="alertBox" class="notice notice-danger" hidden role="alert"></div>
+
+    <!-- Navegación por 3 pestañas -->
+    <div class="tablist-wrapper">
+      <div class="tablist" role="tablist" aria-label="Vistas del dashboard">
+        <button type="button" role="tab" id="tab-individual" class="tab-btn" aria-selected="true" tabindex="0">1. Vista individual</button>
+        <button type="button" role="tab" id="tab-agregados" class="tab-btn" aria-selected="false" tabindex="-1">2. Resultados agregados</button>
+        <button type="button" role="tab" id="tab-dinamica" class="tab-btn" aria-selected="false" tabindex="-1">3. Tabla dinámica interactiva</button>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- PESTAÑA 1: VISTA INDIVIDUAL                                  -->
+    <!-- ============================================================ -->
+    <section role="tabpanel" id="panel-individual" aria-labelledby="tab-individual">
+      <div class="panel-inner">
+        <div class="card">
+          <h2 class="card-title">Seleccionar empresa o encuestado</h2>
+          <p class="card-subtitle">Consulte todas las respuestas individuales organizadas por sección e indicadores clave.</p>
+
+          <div class="controls-grid">
+            <div>
+              <label class="ctrl-label" for="searchRespondent">Buscar por nombre, folio o ID</label>
+              <input type="text" id="searchRespondent" placeholder="Escriba para filtrar...">
+            </div>
+            <div>
+              <label class="ctrl-label" for="respondentSelect">Encuestado</label>
+              <select id="respondentSelect"></select>
+            </div>
+            <div style="display:flex;align-items:center;min-height:42px;">
+              <label class="toggle-inline">
+                <input type="checkbox" id="showNaToggle">
+                <span>Mostrar preguntas omitidas (N/A)</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="individualHeaderMeta" class="respondent-meta"></div>
+        </div>
+
+        <div id="individualContent"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PESTAÑA 2: RESULTADOS AGREGADOS                              -->
+    <!-- ============================================================ -->
+    <section role="tabpanel" id="panel-agregados" aria-labelledby="tab-agregados" hidden="until-found">
+      <div class="panel-inner">
+        <div id="kpiGrid" class="kpi-grid"></div>
+
+        <div class="charts-grid">
+          <div class="card">
+            <h3 class="card-title">Empresas por distrito (A2)</h3>
+            <p class="card-subtitle">Distribución geográfica de encuestas registradas.</p>
+            <div class="chart-box"><canvas id="chartDistrito"></canvas></div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Actividad principal (A5)</h3>
+            <p class="card-subtitle">Segmentación entre empresas turísticas y no turísticas.</p>
+            <div class="chart-box"><canvas id="chartActividad"></canvas></div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Rango de ventas 2026 (C3)</h3>
+            <p class="card-subtitle">Distribución por escala de ingresos anuales.</p>
+            <div class="chart-box"><canvas id="chartVentas"></canvas></div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Estructura promedio de costos (D1)</h3>
+            <p class="card-subtitle">Colones por cada ₡100 gastados en operación.</p>
+            <div class="chart-box"><canvas id="chartCostos"></canvas></div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Canales de venta promedio (C6)</h3>
+            <p class="card-subtitle">Proporción media de ventas por canal comercial.</p>
+            <div class="chart-box"><canvas id="chartCanales"></canvas></div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">Principales obstáculos para crecer (G5)</h3>
+            <p class="card-subtitle">Frecuencia combinada de 1.º y 2.º obstáculo.</p>
+            <div class="chart-box"><canvas id="chartObstaculos"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Resumen estadístico de variables numéricas</h3>
+          <p class="card-subtitle">Promedios, medianas y rangos calculados sobre respuestas válidas (excluye N/A y vacíos).</p>
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="Resumen estadístico de variables numéricas">
+            <table class="data-table" id="numericSummaryTable">
+              <thead>
+                <tr>
+                  <th scope="col">Variable / Indicador</th>
+                  <th scope="col" class="num">N válido</th>
+                  <th scope="col" class="num">Promedio</th>
+                  <th scope="col" class="num">Mediana</th>
+                  <th scope="col" class="num">Mínimo</th>
+                  <th scope="col" class="num">Máximo</th>
+                </tr>
+              </thead>
+              <tbody id="numericSummaryBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- PESTAÑA 3: TABLA DINÁMICA INTERACTIVA                        -->
+    <!-- ============================================================ -->
+    <section role="tabpanel" id="panel-dinamica" aria-labelledby="tab-dinamica" hidden="until-found">
+      <div class="panel-inner">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+            <div>
+              <h2 class="card-title">Tabla dinámica interactiva</h2>
+              <p class="card-subtitle" style="margin-bottom:0;">Cruce cualquier par de variables y elija la métrica de agregación.</p>
+            </div>
+            <button type="button" id="exportPivotCsvBtn" class="btn">Exportar tabla CSV</button>
+          </div>
+
+          <div class="controls-grid">
+            <div>
+              <label class="ctrl-label" for="pivotRowVar">Filas</label>
+              <select id="pivotRowVar"></select>
+            </div>
+            <div>
+              <label class="ctrl-label" for="pivotColVar">Columnas</label>
+              <select id="pivotColVar"></select>
+            </div>
+            <div>
+              <label class="ctrl-label" for="pivotMetric">Métrica en valores</label>
+              <select id="pivotMetric">
+                <option value="count">Conteo (N)</option>
+                <option value="pct_total">Porcentaje del total (%)</option>
+                <option value="pct_row">Porcentaje por fila (%)</option>
+                <option value="sum">Suma (variable numérica)</option>
+                <option value="avg">Promedio (variable numérica)</option>
+              </select>
+            </div>
+            <div id="pivotNumWrap" hidden>
+              <label class="ctrl-label" for="pivotNumVar">Variable numérica</label>
+              <select id="pivotNumVar"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title" id="pivotTitle">Cruce dinámico</h3>
+          <p class="card-subtitle" id="pivotSubtitle">Seleccione las variables para explorar los datos.</p>
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="Tabla dinámica interactiva">
+            <table class="data-table" id="pivotTable"></table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* ========================================================================
+       CONFIGURACIÓN DE CONEXIÓN CON GOOGLE APPS SCRIPT
+       Pega aquí la URL de tu Web App publicada (/exec).
+       ======================================================================== */
+    const DEFAULT_SCRIPT_URL = 'PEGA_AQUI_TU_URL_DE_APPS_SCRIPT';
+    const STORAGE_API_KEY = 'sarapiqui_apps_script_url';
+
+    const RUBROS = [
+      { key: 'salarios', label: 'Salarios y cargas sociales' },
+      { key: 'alimentos', label: 'Alimentos y bebidas' },
+      { key: 'servicios_pub', label: 'Electricidad, agua y combustible' },
+      { key: 'mantenimiento', label: 'Mantenimiento y suministros' },
+      { key: 'servicios_cont', label: 'Servicios contratados' },
+      { key: 'alquiler', label: 'Alquiler local/terreno' },
+      { key: 'comisiones', label: 'Comisiones plataformas/agencias' },
+      { key: 'publicidad', label: 'Publicidad, internet y software' },
+      { key: 'seguros', label: 'Seguros' },
+      { key: 'impuestos', label: 'Impuestos, patentes y permisos' },
+      { key: 'otros', label: 'Otros' },
+    ];
+
+    const CATEGORICAL_VARS = [
+      { key: 'a2_distrito', label: 'A2. Distrito' },
+      { key: 'a5_actividad', label: 'A5. Actividad principal' },
+      { key: 'a3_cargo', label: 'A3. Cargo de quien responde' },
+      { key: 'a4_opero_6m', label: 'A4. Operó al menos 6 meses' },
+      { key: 'a1_fuente', label: 'A1. Origen del negocio' },
+      { key: 'b2_constitucion', label: 'B2. Constitución del negocio' },
+      { key: 'b5_residencia_duenos', label: 'B5. Residencia de dueños' },
+      { key: 'b7_franquicia', label: 'B7. Franquicia o marca' },
+      { key: 'c3_ventas_2026', label: 'C3. Rango de ventas 2026' },
+      { key: 'c5_ventas_vs_2025', label: 'C5. Ventas 2026 vs 2025' },
+      { key: 'c5_ventas_vs_2019', label: 'C5. Ventas 2026 vs 2019' },
+      { key: 'd3_subio_1', label: 'D3. Rubro que más subió (1.º)' },
+      { key: 'd4_razon_fuera', label: 'D4. Razón de compra fuera del cantón' },
+      { key: 'f6_destino_ganancias', label: 'F6. Destino principal de ganancias' },
+      { key: 'f7_credito_24m', label: 'F7. Crédito últimos 24 meses' },
+      { key: 'g3_recomienda', label: 'G3. Recomienda otros negocios' },
+      { key: 'g5_obstaculo_1', label: 'G5. Obstáculo principal (1.º)' },
+      { key: 'h1_actividad_no_tur', label: 'H1. Actividad no turística' },
+      { key: 'h2_vendio_turisticas', label: 'H2. Vendió a empresas turísticas' },
+      { key: 'h4_ventas_temp_alta', label: 'H4. Ventas en temporada alta' },
+      { key: 'i3_fuente_respuestas', label: 'I3. Fuente de respuestas' },
+      { key: 'consentimiento', label: 'Consentimiento' },
+    ];
+
+    const NUMERIC_VARS = [
+      { key: 'a6_pct_turismo', label: 'A6. % ventas provenientes del turismo', suffix: '%' },
+      { key: 'b6_pct_capital_extranjero', label: 'B6. % capital extranjero', suffix: '%' },
+      { key: 'c1_meses_abierto', label: 'C1. Meses abierto en 2026', suffix: '' },
+      { key: 'c2_habitaciones', label: 'C2. Habitaciones disponibles', suffix: '' },
+      { key: 'c2_ocupacion_alta', label: 'C2. Ocupación temporada alta', suffix: '%' },
+      { key: 'c2_ocupacion_baja', label: 'C2. Ocupación temporada baja', suffix: '%' },
+      { key: 'c4_pct_extranjeros', label: 'C4. % turistas extranjeros', suffix: '%' },
+      { key: 'c8_pct_dolares', label: 'C8. % cobrado en dólares', suffix: '%' },
+      { key: 'e1_emp_alta', label: 'E1. Empleo temporada alta', suffix: '' },
+      { key: 'e1_emp_baja', label: 'E1. Empleo temporada baja', suffix: '' },
+      { key: 'e2_mujeres', label: 'E2. Mujeres trabajando hoy', suffix: '' },
+      { key: 'e2_viven_canton', label: 'E2. Trabajadores residentes en cantón', suffix: '' },
+      { key: 'e2_aseguradas', label: 'E2. Trabajadores asegurados', suffix: '' },
+      { key: 'e4_salario_bruto', label: 'E4. Salario bruto mensual habitual', prefix: '₡', suffix: '' },
+      { key: 'f1_margen_operativo', label: 'F1. Margen operativo (por ₡100)', suffix: '%' },
+      { key: 'f3_pct_cuotas', label: 'F3. Cuotas de deuda (por ₡100)', suffix: '%' },
+      { key: 'f5_pct_inversion', label: 'F5. Inversión en equipo/inst. (por ₡100)', suffix: '%' },
+      { key: 'g1_num_proveedores_canton', label: 'G1. Proveedores del cantón', suffix: '' },
+      { key: 'ind_capacidad_fin', label: 'Indicador CET: Capacidad financiera neta (F1-F3-F5)', suffix: '%' },
+      { key: 'ind_retencion_local', label: 'Indicador CET: Retención turística local (1.ª ronda)', suffix: '%' },
+    ];
+
+    const SECTIONS_META = [
+      { title: 'Control y filtro (Sección A)', fields: ['consentimiento', 'a1_folio', 'a1_nombre_empresa', 'a1_fecha', 'a1_encuestadora', 'a1_fuente', 'a2_distrito', 'a3_cargo', 'a3_cargo_otro', 'a4_opero_6m', 'a5_actividad', 'a6_pct_turismo'] },
+      { title: 'Perfil de la empresa (Sección B)', fields: ['b1_anio_inicio', 'b2_constitucion', 'b3_registros', 'b4_actividad_patente', 'b4_actividad_hacienda', 'b5_residencia_duenos', 'b6_pct_capital_extranjero', 'b7_franquicia'] },
+      { title: 'Actividad y ventas (Sección C)', fields: ['c1_meses_abierto', 'c2_habitaciones', 'c2_ocupacion_alta', 'c2_ocupacion_baja', 'c3_ventas_2026', 'c4_pct_extranjeros', 'c5_ventas_vs_2025', 'c5_ventas_vs_2019', 'c6_canal_directo', 'c6_canal_plataformas', 'c6_canal_agencias_nac', 'c6_canal_agencias_ext', 'c7_comision_directo', 'c7_comision_plataformas', 'c7_comision_agencias_nac', 'c7_comision_agencias_ext', 'c8_pct_dolares'] },
+      { title: 'Costos y compras (Sección D)', fields: ['d3_subio_1', 'd3_subio_2', 'd3_subio_3', 'd4_razon_fuera', 'd4_razon_fuera_otra'] },
+      { title: 'Empleo y formación (Sección E)', fields: ['e1_emp_alta', 'e1_emp_baja', 'e2_mujeres', 'e2_viven_canton', 'e2_aseguradas', 'e3_permanentes', 'e3_temporales', 'e4_puesto_comun', 'e4_salario_bruto', 'e5_puestos_dificiles', 'e5_motivo_dificultad', 'e6_capacitacion', 'e6_capacitacion_otra'] },
+      { title: 'Finanzas, deuda e inversión (Sección F)', fields: ['f1_margen_operativo', 'f2_prestamos', 'f3_pct_cuotas', 'f4_obligaciones_pandemia', 'f5_pct_inversion', 'f6_destino_ganancias', 'f7_credito_24m'] },
+      { title: 'Relación con el cantón (Sección G)', fields: ['g1_num_proveedores_canton', 'g2_productos_canton', 'g3_recomienda', 'g3_comision', 'g4_gustaria_comprar', 'g5_obstaculo_1', 'g5_obstaculo_2'] },
+      { title: 'Módulo no turístico (Sección H)', fields: ['h1_actividad_no_tur', 'h2_vendio_turisticas', 'h3_pct_empresas_tur', 'h3_pct_turistas_dir', 'h4_ventas_temp_alta', 'h5_total_trabajadores', 'h5_viven_canton', 'h6_razon_no_vende'] },
+      { title: 'Cierre (Sección I)', fields: ['i1_comentario_final', 'i2_recibir_resultados', 'i2_contactar_nuevo', 'i3_fuente_respuestas'] },
+    ];
+
+    const FIELD_LABELS = {
+      consentimiento: 'Consentimiento',
+      a1_folio: 'Folio',
+      a1_nombre_empresa: 'Nombre comercial',
+      a1_fecha: 'Fecha',
+      a1_encuestadora: 'Encuestadora',
+      a1_fuente: 'Origen del negocio',
+      a2_distrito: 'Distrito',
+      a3_cargo: 'Cargo',
+      a3_cargo_otro: 'Otro cargo',
+      a4_opero_6m: 'Operó ≥ 6 meses en 2026',
+      a5_actividad: 'Actividad principal',
+      a6_pct_turismo: '% ventas por turismo',
+      b1_anio_inicio: 'Año de inicio',
+      b2_constitucion: 'Constitución',
+      b3_registros: 'Registros',
+      b4_actividad_patente: 'Actividad en patente',
+      b4_actividad_hacienda: 'Actividad en Hacienda',
+      b5_residencia_duenos: 'Residencia de dueños',
+      b6_pct_capital_extranjero: '% capital extranjero',
+      b7_franquicia: 'Franquicia / marca',
+      c1_meses_abierto: 'Meses abierto (2026)',
+      c2_habitaciones: 'Habitaciones disponibles',
+      c2_ocupacion_alta: 'Ocupación temp. alta (%)',
+      c2_ocupacion_baja: 'Ocupación temp. baja (%)',
+      c3_ventas_2026: 'Ventas totales 2026',
+      c4_pct_extranjeros: '% turistas extranjeros',
+      c5_ventas_vs_2025: 'Ventas vs 2025',
+      c5_ventas_vs_2019: 'Ventas vs 2019',
+      c6_canal_directo: 'Canal directo (de ₡100)',
+      c6_canal_plataformas: 'Plataformas (de ₡100)',
+      c6_canal_agencias_nac: 'Agencias nacionales (de ₡100)',
+      c6_canal_agencias_ext: 'Agencias exterior (de ₡100)',
+      c7_comision_directo: 'Comisión directo (%)',
+      c7_comision_plataformas: 'Comisión plataformas (%)',
+      c7_comision_agencias_nac: 'Comisión agencias nac. (%)',
+      c7_comision_agencias_ext: 'Comisión agencias ext. (%)',
+      c8_pct_dolares: '% cobrado en dólares',
+      d3_subio_1: '1.º rubro que más subió',
+      d3_subio_2: '2.º rubro que más subió',
+      d3_subio_3: '3.º rubro que más subió',
+      d4_razon_fuera: 'Razón compra fuera del cantón',
+      d4_razon_fuera_otra: 'Otra razón',
+      e1_emp_alta: 'Personal temp. alta',
+      e1_emp_baja: 'Personal temp. baja',
+      e2_mujeres: 'Mujeres hoy',
+      e2_viven_canton: 'Viven en el cantón',
+      e2_aseguradas: 'Personas aseguradas',
+      e3_permanentes: 'Permanentes',
+      e3_temporales: 'Temporales / por horas',
+      e4_puesto_comun: 'Puesto más común',
+      e4_salario_bruto: 'Salario bruto mensual (₡)',
+      e5_puestos_dificiles: 'Puestos difíciles de llenar',
+      e5_motivo_dificultad: 'Motivo dificultad',
+      e6_capacitacion: 'Capacitación prioritaria',
+      e6_capacitacion_otra: 'Otra capacitación',
+      f1_margen_operativo: 'Margen operativo (por ₡100)',
+      f2_prestamos: 'Préstamos actuales',
+      f3_pct_cuotas: 'Cuotas préstamos (por ₡100)',
+      f4_obligaciones_pandemia: 'Obligaciones pandemia',
+      f5_pct_inversion: 'Inversión equipo/inst. (por ₡100)',
+      f6_destino_ganancias: 'Destino de ganancias',
+      f7_credito_24m: 'Crédito últimos 24 meses',
+      g1_num_proveedores_canton: 'Proveedores del cantón',
+      g2_productos_canton: 'Productos comprados en cantón',
+      g3_recomienda: 'Recomienda otros negocios',
+      g3_comision: 'Con o sin comisión',
+      g4_gustaria_comprar: 'Qué le gustaría comprar local',
+      g5_obstaculo_1: 'Obstáculo principal (1.º)',
+      g5_obstaculo_2: 'Segundo obstáculo (2.º)',
+      h1_actividad_no_tur: 'Actividad no turística',
+      h2_vendio_turisticas: 'Vendió a empresas turísticas',
+      h3_pct_empresas_tur: 'Ventas a empresas tur. (de ₡100)',
+      h3_pct_turistas_dir: 'Ventas directas turistas (de ₡100)',
+      h4_ventas_temp_alta: 'Cambio ventas temp. alta',
+      h5_total_trabajadores: 'Total trabajadores',
+      h5_viven_canton: 'Viven en el cantón',
+      h6_razon_no_vende: 'Razón por la que no vende',
+      i1_comentario_final: 'Comentario final',
+      i2_recibir_resultados: 'Desea recibir resultados',
+      i2_contactar_nuevo: 'Autoriza nuevo contacto',
+      i3_fuente_respuestas: 'Fuente de respuestas',
+    };
+
+    let records = [];
+    let charts = {};
+    let lastPivotExport = [];
+
+    /* ========================================================================
+       1. CÁLCULO DE INDICADORES DERIVADOS (TABLA CET)
+       ======================================================================== */
+    function toNum(v) {
+      if (v === '' || v === null || v === undefined || v === 'N/A') return null;
+      const n = Number(v);
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function enrichRecord(row) {
+      const r = { ...row };
+      const f1 = toNum(r.f1_margen_operativo);
+      const f3 = toNum(r.f3_pct_cuotas) ?? 0;
+      const f5 = toNum(r.f5_pct_inversion) ?? 0;
+
+      // Capacidad financiera neta = F1 - F3 - F5
+      r.ind_capacidad_fin = f1 !== null ? Number((f1 - f3 - f5).toFixed(1)) : '';
+
+      // Retención turística local (primera ronda) = (100 - F1) * sum(D1 * D2_canton / 100) / 100
+      let weightedCanton = 0;
+      let hasCostData = false;
+      RUBROS.forEach((rub) => {
+        const d1 = toNum(r[`d1_${rub.key}`]);
+        const d2c = toNum(r[`d2_${rub.key}_canton`]);
+        if (d1 !== null && d1 > 0) {
+          hasCostData = true;
+          weightedCanton += d1 * ((d2c ?? 0) / 100);
+        }
+      });
+
+      if (f1 !== null && hasCostData) {
+        r.ind_retencion_local = Number((((100 - f1) * weightedCanton) / 100).toFixed(1));
+      } else {
+        r.ind_retencion_local = '';
+      }
+
+      return r;
+    }
+
+    /* ========================================================================
+       2. PESTAÑAS ACCESIBLES (Modern Web Guidance)
+       ======================================================================== */
+    const tabs = [...document.querySelectorAll('[role="tab"]')];
+    const panels = [...document.querySelectorAll('[role="tabpanel"]')];
+
+    function activateTab(tab, moveFocus = false) {
+      tabs.forEach((t, idx) => {
+        const selected = t === tab;
+        t.setAttribute('aria-selected', String(selected));
+        t.tabIndex = selected ? 0 : -1;
+        const panel = panels[idx];
+        if (selected) {
+          panel.hidden = false;
+        } else {
+          panel.setAttribute('hidden', 'until-found');
+        }
+      });
+      if (moveFocus) tab.focus();
+      if (tab.id === 'tab-agregados') {
+        Object.values(charts).forEach((ch) => ch?.resize());
+      }
+    }
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => activateTab(tab));
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); activateTab(tabs[(idx + 1) % tabs.length], true); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); activateTab(tabs[(idx - 1 + tabs.length) % tabs.length], true); }
+        else if (e.key === 'Home') { e.preventDefault(); activateTab(tabs[0], true); }
+        else if (e.key === 'End') { e.preventDefault(); activateTab(tabs[tabs.length - 1], true); }
+      });
+    });
+
+    panels.forEach((panel, idx) => {
+      panel.addEventListener('beforematch', () => activateTab(tabs[idx]));
+    });
+
+    /* ========================================================================
+       3. CARGA DE DATOS DESDE GOOGLE APPS SCRIPT (GET)
+       ======================================================================== */
+    function getScriptUrl() {
+      const saved = localStorage.getItem(STORAGE_API_KEY);
+      if (saved && saved.startsWith('http')) return saved.trim();
+      if (DEFAULT_SCRIPT_URL && DEFAULT_SCRIPT_URL.startsWith('http')) return DEFAULT_SCRIPT_URL.trim();
+      return '';
+    }
+
+    function showAlert(msg, type = 'danger') {
+      const box = document.getElementById('alertBox');
+      if (!msg) { box.hidden = true; return; }
+      box.className = `notice notice-${type}`;
+      box.textContent = msg;
+      box.hidden = false;
+    }
+
+    function loadViaJsonp(url) {
+      return new Promise((resolve, reject) => {
+        const cbName = '__sarapiqui_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+        const sep = url.includes('?') ? '&' : '?';
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error('Tiempo de espera agotado al conectar con Apps Script.'));
+        }, 15000);
+
+        function cleanup() {
+          clearTimeout(timer);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = (data) => {
+          cleanup();
+          resolve(data);
+        };
+
+        script.onerror = () => {
+          cleanup();
+          reject(new Error('No se pudo cargar el script desde Apps Script. Verifique que la URL /exec sea pública ("Cualquier usuario").'));
+        };
+
+        script.src = `${url}${sep}callback=${cbName}&_t=${Date.now()}`;
+        document.body.appendChild(script);
+      });
+    }
+
+    async function loadLiveData() {
+      const url = getScriptUrl();
+      const pill = document.getElementById('dataSourcePill');
+
+      if (!url) {
+        pill.textContent = 'Sin URL API';
+        pill.className = 'status-pill';
+        showAlert('Configure la URL de su Web App en «Conexión API» para leer datos reales de Google Sheets, o haga clic en «Datos de prueba» para explorar el dashboard.', 'info');
+        renderAll();
+        return;
+      }
+
+      showAlert('');
+      pill.textContent = 'Cargando...';
+      pill.className = 'status-pill';
+
+      try {
+        let json;
+        const sep = url.includes('?') ? '&' : '?';
+        const bustUrl = `${url}${sep}_t=${Date.now()}`;
+        try {
+          const res = await fetch(bustUrl);
+          if (!res.ok) throw new Error(`Error HTTP ${res.status}`);
+          json = await res.json();
+        } catch (fetchErr) {
+          // Fallback automático a JSONP
+          json = await loadViaJsonp(url);
+        }
+
+        if (!json || !json.ok) {
+          throw new Error((json && json.error) || 'Respuesta inválida de Apps Script');
+        }
+
+        records = (json.data || []).map(enrichRecord);
+        pill.textContent = `● En vivo (${records.length})`;
+        pill.className = 'status-pill live';
+        document.getElementById('lastUpdatedText').textContent =
+          `Última actualización desde DatosEncuestaPrueba: ${new Date(json.updated_at || Date.now()).toLocaleString('es-CR')}`;
+        renderAll();
+      } catch (err) {
+        pill.textContent = 'Error de conexión';
+        pill.className = 'status-pill';
+        showAlert(`No se pudieron cargar los datos desde Google Sheets: ${err.message}`);
+      }
+    }
+
+    /* ========================================================================
+       4. PESTAÑA 1: VISTA INDIVIDUAL
+       ======================================================================== */
+    function respondentLabel(r, idx) {
+      const name = r.a1_nombre_empresa && r.a1_nombre_empresa !== 'N/A' ? r.a1_nombre_empresa : '';
+      const folio = r.a1_folio || `Registro #${idx + 1}`;
+      const id = r.id_respuesta || '';
+      return name ? `${name} (${folio} · ${id})` : `${folio} · ${id}`;
+    }
+
+    function populateRespondentDropdown() {
+      const select = document.getElementById('respondentSelect');
+      const query = document.getElementById('searchRespondent').value.trim().toLowerCase();
+      const prevVal = select.value;
+
+      const filtered = records
+        .map((r, idx) => ({ r, idx, label: respondentLabel(r, idx) }))
+        .filter((item) => !query || item.label.toLowerCase().includes(query) || (item.r.a2_distrito || '').toLowerCase().includes(query));
+
+      if (!filtered.length) {
+        select.innerHTML = '<option value="">No hay respuestas disponibles</option>';
+        renderIndividual();
+        return;
+      }
+
+      select.innerHTML = filtered
+        .map((item) => `<option value="${item.idx}">${escapeHtml(item.label)}</option>`)
+        .join('');
+
+      if (filtered.some((f) => String(f.idx) === prevVal)) {
+        select.value = prevVal;
+      }
+      renderIndividual();
+    }
+
+    function renderIndividual() {
+      const container = document.getElementById('individualContent');
+      const metaBox = document.getElementById('individualHeaderMeta');
+      const idx = document.getElementById('respondentSelect').value;
+      const showNa = document.getElementById('showNaToggle').checked;
+
+      if (idx === '' || !records[Number(idx)]) {
+        metaBox.innerHTML = '';
+        container.innerHTML = `
+          <div class="card empty-state">
+            <h3>Sin respuestas para mostrar</h3>
+            <p>Cuando se registren encuestas en <strong>DatosEncuestaPrueba</strong> aparecerán aquí automáticamente.</p>
+          </div>`;
+        return;
+      }
+
+      const r = records[Number(idx)];
+      metaBox.innerHTML = `
+        <span class="chip accent">${escapeHtml(r.a5_actividad || 'Sin actividad')}</span>
+        <span class="chip">Distrito: ${escapeHtml(r.a2_distrito || '—')}</span>
+        <span class="chip">Consentimiento: ${escapeHtml(r.consentimiento || '—')}</span>
+        <span class="chip">ID: ${escapeHtml(r.id_respuesta || '—')}</span>
+        ${r.ind_capacidad_fin !== '' ? `<span class="chip accent">Capacidad fin. neta: ${r.ind_capacidad_fin}%</span>` : ''}
+        ${r.ind_retencion_local !== '' ? `<span class="chip accent">Retención local 1.ª ronda: ${r.ind_retencion_local}%</span>` : ''}
+      `;
+
+      const sectionCards = SECTIONS_META.map((sec) => {
+        const rows = sec.fields
+          .map((key) => ({ key, val: r[key] }))
+          .filter((item) => showNa || (item.val !== '' && item.val !== 'N/A' && item.val !== undefined));
+
+        if (!rows.length) return '';
+
+        return `
+          <div class="card">
+            <h3 class="card-title">${escapeHtml(sec.title)}</h3>
+            <ul class="qa-list">
+              ${rows.map((item) => {
+                const isNa = item.val === 'N/A' || item.val === '' || item.val === undefined;
+                return `
+                  <li class="qa-row">
+                    <span class="qa-q">${escapeHtml(FIELD_LABELS[item.key] || item.key)}</span>
+                    <span class="qa-a ${isNa ? 'na' : ''}">${escapeHtml(isNa ? (item.val === 'N/A' ? 'N/A (omitida)' : '—') : String(item.val))}</span>
+                  </li>`;
+              }).join('')}
+            </ul>
+          </div>`;
+      }).filter(Boolean).join('');
+
+      // Tabla de costos D1/D2 individual si aplica
+      const costRows = RUBROS.filter((rub) => {
+        const v = toNum(r[`d1_${rub.key}`]);
+        return showNa || (v !== null && v > 0);
+      });
+
+      const costCard = costRows.length ? `
+        <div class="card" style="grid-column: 1 / -1;">
+          <h3 class="card-title">Detalle de estructura de costos y lugar de compra (D1 / D2)</h3>
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="Detalle de costos del encuestado">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Rubro</th>
+                  <th scope="col" class="num">D1 (de ₡100)</th>
+                  <th scope="col" class="num">Cantón (%)</th>
+                  <th scope="col" class="num">Resto país (%)</th>
+                  <th scope="col" class="num">Exterior (%)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${costRows.map((rub) => `
+                  <tr>
+                    <th scope="row">${escapeHtml(rub.label)}</th>
+                    <td class="num">${escapeHtml(String(r[`d1_${rub.key}`] ?? '—'))}</td>
+                    <td class="num">${escapeHtml(String(r[`d2_${rub.key}_canton`] ?? '—'))}</td>
+                    <td class="num">${escapeHtml(String(r[`d2_${rub.key}_pais`] ?? '—'))}</td>
+                    <td class="num">${escapeHtml(String(r[`d2_${rub.key}_exterior`] ?? '—'))}</td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>` : '';
+
+      container.innerHTML = `<div class="section-grid">${sectionCards}${costCard}</div>`;
+    }
+
+    /* ========================================================================
+       5. PESTAÑA 2: RESULTADOS AGREGADOS Y GRÁFICOS
+       ======================================================================== */
+    function mean(nums) {
+      if (!nums.length) return null;
+      return nums.reduce((a, b) => a + b, 0) / nums.length;
+    }
+
+    function median(nums) {
+      if (!nums.length) return null;
+      const s = [...nums].sort((a, b) => a - b);
+      const mid = Math.floor(s.length / 2);
+      return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+    }
+
+    function countBy(arr, key) {
+      const map = new Map();
+      arr.forEach((r) => {
+        const val = String(r[key] ?? '').trim();
+        if (!val || val === 'N/A') return;
+        map.set(val, (map.get(val) || 0) + 1);
+      });
+      return [...map.entries()].sort((a, b) => b[1] - a[1]);
+    }
+
+    function destroyChart(id) {
+      if (charts[id]) {
+        charts[id].destroy();
+        delete charts[id];
+      }
+    }
+
+    const PALETTE = ['#0071E3', '#34C759', '#FF9500', '#5856D6', '#AF52DE', '#FF3B30', '#5AC8FA', '#30B0C7', '#8E8E93'];
+
+    function renderAggregated() {
+      const total = records.length;
+      const aceptadas = records.filter((r) => String(r.consentimiento || '').trim().toLowerCase().startsWith('sí') || String(r.consentimiento || '').trim().toLowerCase().startsWith('si'));
+      const turisticas = aceptadas.filter((r) => r.a5_actividad && r.a5_actividad !== 'No turística' && r.a5_actividad !== 'N/A');
+      const noTuristicas = aceptadas.filter((r) => r.a5_actividad === 'No turística');
+
+      const avgTurismo = mean(aceptadas.map((r) => toNum(r.a6_pct_turismo)).filter((v) => v !== null));
+      const avgCapFin = mean(turisticas.map((r) => toNum(r.ind_capacidad_fin)).filter((v) => v !== null));
+      const avgRetencion = mean(turisticas.map((r) => toNum(r.ind_retencion_local)).filter((v) => v !== null));
+      const avgEmpAlta = mean(turisticas.map((r) => toNum(r.e1_emp_alta)).filter((v) => v !== null));
+
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">Total respuestas</div>
+          <div class="kpi-value">${total}</div>
+          <div class="kpi-sub">${aceptadas.length} aceptadas · ${total - aceptadas.length} rechazos</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Turísticas / No turísticas</div>
+          <div class="kpi-value">${turisticas.length} / ${noTuristicas.length}</div>
+          <div class="kpi-sub">${aceptadas.length ? Math.round((turisticas.length / aceptadas.length) * 100) : 0}% empresas turísticas</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Ventas de turismo (A6)</div>
+          <div class="kpi-value">${avgTurismo !== null ? avgTurismo.toFixed(1) + '%' : '—'}</div>
+          <div class="kpi-sub">Promedio general</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Capacidad fin. neta</div>
+          <div class="kpi-value">${avgCapFin !== null ? avgCapFin.toFixed(1) + '%' : '—'}</div>
+          <div class="kpi-sub">Promedio F1 − F3 − F5</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Retención local (1.ª ronda)</div>
+          <div class="kpi-value">${avgRetencion !== null ? avgRetencion.toFixed(1) + '%' : '—'}</div>
+          <div class="kpi-sub">Fórmula CET sobre D1, D2 y F1</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Empleo temp. alta (E1)</div>
+          <div class="kpi-value">${avgEmpAlta !== null ? avgEmpAlta.toFixed(1) : '—'}</div>
+          <div class="kpi-sub">Personas promedio por empresa</div>
+        </div>
+      `;
+
+      // Tabla estadística numérica
+      const tbody = document.getElementById('numericSummaryBody');
+      tbody.innerHTML = NUMERIC_VARS.map((v) => {
+        const vals = records.map((r) => toNum(r[v.key])).filter((n) => n !== null);
+        const fmt = (n) => {
+          if (n === null) return '—';
+          const str = v.prefix === '₡' ? Math.round(n).toLocaleString('es-CR') : n.toFixed(1);
+          return `${v.prefix || ''}${str}${v.suffix || ''}`;
+        };
+        return `
+          <tr>
+            <th scope="row">${escapeHtml(v.label)}</th>
+            <td class="num">${vals.length}</td>
+            <td class="num">${fmt(mean(vals))}</td>
+            <td class="num">${fmt(median(vals))}</td>
+            <td class="num">${vals.length ? fmt(Math.min(...vals)) : '—'}</td>
+            <td class="num">${vals.length ? fmt(Math.max(...vals)) : '—'}</td>
+          </tr>`;
+      }).join('');
+
+      if (typeof Chart === 'undefined') return;
+      Chart.defaults.font.family = "'Inter', -apple-system, sans-serif";
+      Chart.defaults.color = '#6E6E73';
+
+      // 1. Distrito
+      destroyChart('distrito');
+      const distData = countBy(records, 'a2_distrito');
+      charts.distrito = new Chart(document.getElementById('chartDistrito'), {
+        type: 'doughnut',
+        data: {
+          labels: distData.map((d) => d[0]),
+          datasets: [{ data: distData.map((d) => d[1]), backgroundColor: PALETTE, borderWidth: 0 }],
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom' } } },
+      });
+
+      // 2. Actividad
+      destroyChart('actividad');
+      const actData = countBy(records, 'a5_actividad');
+      charts.actividad = new Chart(document.getElementById('chartActividad'), {
+        type: 'bar',
+        data: {
+          labels: actData.map((d) => d[0]),
+          datasets: [{ label: 'Empresas', data: actData.map((d) => d[1]), backgroundColor: '#0071E3', borderRadius: 6 }],
+        },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { precision: 0 } } } },
+      });
+
+      // 3. Ventas C3
+      destroyChart('ventas');
+      const salesOrder = ['Menos de ₡10 millones', '₡10 a ₡25 millones', '₡25 a ₡50 millones', '₡50 a ₡100 millones', '₡100 a ₡250 millones', '₡250 a ₡500 millones', 'Más de ₡500 millones', 'Prefiere no responder'];
+      const salesMap = new Map(countBy(records, 'c3_ventas_2026'));
+      const salesLabels = salesOrder.filter((k) => salesMap.has(k));
+      charts.ventas = new Chart(document.getElementById('chartVentas'), {
+        type: 'bar',
+        data: {
+          labels: salesLabels,
+          datasets: [{ label: 'Empresas', data: salesLabels.map((k) => salesMap.get(k)), backgroundColor: '#5856D6', borderRadius: 6 }],
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { precision: 0 } } } },
+      });
+
+      // 4. Costos D1 promedio
+      destroyChart('costos');
+      const costAvgs = RUBROS.map((rub) => {
+        const vals = turisticas.map((r) => toNum(r[`d1_${rub.key}`])).filter((v) => v !== null);
+        return { label: rub.label, avg: vals.length ? Number(mean(vals).toFixed(1)) : 0 };
+      }).sort((a, b) => b.avg - a.avg);
+      charts.costos = new Chart(document.getElementById('chartCostos'), {
+        type: 'bar',
+        data: {
+          labels: costAvgs.map((c) => c.label),
+          datasets: [{ label: '₡ de cada ₡100', data: costAvgs.map((c) => c.avg), backgroundColor: '#34C759', borderRadius: 6 }],
+        },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } },
+      });
+
+      // 5. Canales C6 promedio
+      destroyChart('canales');
+      const chanMeta = [
+        { key: 'c6_canal_directo', label: 'Directo' },
+        { key: 'c6_canal_plataformas', label: 'Plataformas' },
+        { key: 'c6_canal_agencias_nac', label: 'Agencias nac.' },
+        { key: 'c6_canal_agencias_ext', label: 'Agencias ext.' },
+      ];
+      charts.canales = new Chart(document.getElementById('chartCanales'), {
+        type: 'bar',
+        data: {
+          labels: chanMeta.map((c) => c.label),
+          datasets: [{
+            label: 'Promedio (de ₡100)',
+            data: chanMeta.map((c) => {
+              const vals = turisticas.map((r) => toNum(r[c.key])).filter((v) => v !== null);
+              return vals.length ? Number(mean(vals).toFixed(1)) : 0;
+            }),
+            backgroundColor: ['#0071E3', '#FF9500', '#5856D6', '#AF52DE'],
+            borderRadius: 6,
+          }],
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } },
+      });
+
+      // 6. Obstáculos G5 (1.º y 2.º combinados)
+      destroyChart('obstaculos');
+      const obsMap = new Map();
+      records.forEach((r) => {
+        ['g5_obstaculo_1', 'g5_obstaculo_2'].forEach((k) => {
+          const v = String(r[k] ?? '').trim();
+          if (v && v !== 'N/A') obsMap.set(v, (obsMap.get(v) || 0) + 1);
+        });
+      });
+      const obsSorted = [...obsMap.entries()].sort((a, b) => b[1] - a[1]);
+      charts.obstaculos = new Chart(document.getElementById('chartObstaculos'), {
+        type: 'bar',
+        data: {
+          labels: obsSorted.map((d) => d[0]),
+          datasets: [{ label: 'Menciones', data: obsSorted.map((d) => d[1]), backgroundColor: '#FF9500', borderRadius: 6 }],
+        },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { precision: 0 } } } },
+      });
+    }
+
+    /* ========================================================================
+       6. PESTAÑA 3: TABLA DINÁMICA INTERACTIVA (PIVOT)
+       ======================================================================== */
+    function initPivotSelectors() {
+      const rowSel = document.getElementById('pivotRowVar');
+      const colSel = document.getElementById('pivotColVar');
+      const numSel = document.getElementById('pivotNumVar');
+
+      rowSel.innerHTML = CATEGORICAL_VARS.map((v) => `<option value="${v.key}">${v.label}</option>`).join('');
+      colSel.innerHTML = '<option value="__none__">(Ninguna — solo totales)</option>' +
+        CATEGORICAL_VARS.map((v) => `<option value="${v.key}">${v.label}</option>`).join('');
+      numSel.innerHTML = NUMERIC_VARS.map((v) => `<option value="${v.key}">${v.label}</option>`).join('');
+
+      rowSel.value = 'a2_distrito';
+      colSel.value = 'a5_actividad';
+    }
+
+    function renderPivotTable() {
+      const rowKey = document.getElementById('pivotRowVar').value;
+      const colKey = document.getElementById('pivotColVar').value;
+      const metric = document.getElementById('pivotMetric').value;
+      const numKey = document.getElementById('pivotNumVar').value;
+      const needsNum = metric === 'sum' || metric === 'avg';
+
+      document.getElementById('pivotNumWrap').hidden = !needsNum;
+
+      const rowMeta = CATEGORICAL_VARS.find((v) => v.key === rowKey);
+      const colMeta = CATEGORICAL_VARS.find((v) => v.key === colKey);
+      const numMeta = NUMERIC_VARS.find((v) => v.key === numKey);
+
+      document.getElementById('pivotTitle').textContent =
+        colKey === '__none__' ? `${rowMeta?.label || rowKey}` : `${rowMeta?.label || rowKey} × ${colMeta?.label || colKey}`;
+
+      const metricNames = {
+        count: 'Conteo de respuestas',
+        pct_total: 'Porcentaje del total (%)',
+        pct_row: 'Porcentaje por fila (%)',
+        sum: `Suma de ${numMeta?.label || numKey}`,
+        avg: `Promedio de ${numMeta?.label || numKey}`,
+      };
+      document.getElementById('pivotSubtitle').textContent = metricNames[metric];
+
+      const table = document.getElementById('pivotTable');
+      if (!records.length) {
+        table.innerHTML = '<tbody><tr><td style="padding:24px;text-align:center;color:var(--text-secondary);">Sin datos disponibles.</td></tr></tbody>';
+        lastPivotExport = [];
+        return;
+      }
+
+      // Extraer categorías únicas válidas
+      const getCat = (r, key) => {
+        const val = String(r[key] ?? '').trim();
+        return (!val || val === 'N/A') ? '(Sin dato / N/A)' : val;
+      };
+
+      const rowVals = [...new Set(records.map((r) => getCat(r, rowKey)))].sort();
+      const colVals = colKey === '__none__' ? ['Total'] : [...new Set(records.map((r) => getCat(r, colKey)))].sort();
+
+      // Acumulador por celda: { count, sum, numCount }
+      const grid = {};
+      const rowTotals = {};
+      const colTotals = {};
+      const grand = { count: 0, sum: 0, numCount: 0 };
+
+      rowVals.forEach((rv) => {
+        grid[rv] = {};
+        rowTotals[rv] = { count: 0, sum: 0, numCount: 0 };
+        colVals.forEach((cv) => {
+          grid[rv][cv] = { count: 0, sum: 0, numCount: 0 };
+        });
+      });
+      colVals.forEach((cv) => { colTotals[cv] = { count: 0, sum: 0, numCount: 0 }; });
+
+      records.forEach((r) => {
+        const rv = getCat(r, rowKey);
+        const cv = colKey === '__none__' ? 'Total' : getCat(r, colKey);
+        const num = needsNum ? toNum(r[numKey]) : null;
+
+        const targets = [grid[rv][cv], rowTotals[rv], colTotals[cv], grand];
+        targets.forEach((bucket) => {
+          bucket.count += 1;
+          if (num !== null) {
+            bucket.sum += num;
+            bucket.numCount += 1;
+          }
+        });
+      });
+
+      const calcVal = (bucket, rowBucket) => {
+        if (metric === 'count') return bucket.count;
+        if (metric === 'pct_total') return grand.count ? (bucket.count / grand.count) * 100 : 0;
+        if (metric === 'pct_row') return rowBucket.count ? (bucket.count / rowBucket.count) * 100 : 0;
+        if (metric === 'sum') return bucket.numCount ? bucket.sum : null;
+        if (metric === 'avg') return bucket.numCount ? bucket.sum / bucket.numCount : null;
+        return 0;
+      };
+
+      const fmtVal = (v) => {
+        if (v === null || v === undefined) return '—';
+        if (metric === 'count') return String(v);
+        if (metric === 'pct_total' || metric === 'pct_row') return `${v.toFixed(1)}%`;
+        return Number.isInteger(v) ? v.toLocaleString('es-CR') : v.toLocaleString('es-CR', { maximumFractionDigits: 1 });
+      };
+
+      // Calcular máximo para sombreado sutil
+      let maxNumeric = 0;
+      rowVals.forEach((rv) => colVals.forEach((cv) => {
+        const v = calcVal(grid[rv][cv], rowTotals[rv]);
+        if (typeof v === 'number' && v > maxNumeric) maxNumeric = v;
+      }));
+
+      const showRowTotalCol = colKey !== '__none__';
+
+      // Construir HTML y matriz CSV
+      const headerRow = [rowMeta?.label || rowKey, ...colVals, ...(showRowTotalCol ? ['Total fila'] : [])];
+      const csvRows = [headerRow];
+
+      let theadHtml = '<thead><tr>' +
+        headerRow.map((h, i) => `<th scope="col" class="${i > 0 ? 'num' : ''}">${escapeHtml(h)}</th>`).join('') +
+        '</tr></thead>';
+
+      let tbodyHtml = '<tbody>' + rowVals.map((rv) => {
+        const rowCsv = [rv];
+        const cells = colVals.map((cv) => {
+          const val = calcVal(grid[rv][cv], rowTotals[rv]);
+          const txt = fmtVal(val);
+          rowCsv.push(txt);
+          const alpha = (typeof val === 'number' && maxNumeric > 0 && val > 0)
+            ? Math.min(0.22, (val / maxNumeric) * 0.22)
+            : 0;
+          const bg = alpha > 0 ? `style="background:rgba(0,113,227,${alpha.toFixed(3)})"` : '';
+          return `<td class="num" ${bg}>${escapeHtml(txt)}</td>`;
+        }).join('');
+
+        let totalCell = '';
+        if (showRowTotalCol) {
+          const rtVal = metric === 'pct_row' ? 100 : calcVal(rowTotals[rv], rowTotals[rv]);
+          const rtTxt = fmtVal(rtVal);
+          rowCsv.push(rtTxt);
+          totalCell = `<td class="num" style="font-weight:700;">${escapeHtml(rtTxt)}</td>`;
+        }
+        csvRows.push(rowCsv);
+        return `<tr><th scope="row">${escapeHtml(rv)}</th>${cells}${totalCell}</tr>`;
+      }).join('') + '</tbody>';
+
+      const footCsv = ['Total general'];
+      let tfootHtml = '<tfoot><tr><th scope="row">Total general</th>' +
+        colVals.map((cv) => {
+          const v = calcVal(colTotals[cv], grand);
+          const txt = fmtVal(v);
+          footCsv.push(txt);
+          return `<td class="num">${escapeHtml(txt)}</td>`;
+        }).join('') +
+        (showRowTotalCol ? (() => {
+          const gVal = metric === 'pct_row' || metric === 'pct_total' ? 100 : calcVal(grand, grand);
+          const gTxt = fmtVal(gVal);
+          footCsv.push(gTxt);
+          return `<td class="num">${escapeHtml(gTxt)}</td>`;
+        })() : '') +
+        '</tr></tfoot>';
+      csvRows.push(footCsv);
+
+      table.innerHTML = theadHtml + tbodyHtml + tfootHtml;
+      lastPivotExport = csvRows;
+    }
+
+    document.getElementById('exportPivotCsvBtn').addEventListener('click', () => {
+      if (!lastPivotExport.length) return;
+      const csv = lastPivotExport.map((row) =>
+        row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')
+      ).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'tabla_dinamica_sarapiqui.csv';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    /* ========================================================================
+       7. DATOS DE DEMOSTRACIÓN (para probar el dashboard antes de publicar)
+       ======================================================================== */
+    function loadDemoData() {
+      const demo = [
+        {
+          marca_temporal: '2026-12-28T09:15:00-06:00', id_respuesta: 'SAR-DEMO-001', consentimiento: 'Sí, acepta',
+          a1_folio: 'SAR-001', a1_nombre_empresa: 'Lodge Río Sarapiquí', a1_fecha: '2026-12-28', a1_encuestadora: 'Luciana M.', a1_fuente: 'ICT',
+          a2_distrito: 'Puerto Viejo', a3_cargo: 'Dueño/a', a4_opero_6m: 'Sí', a5_actividad: 'Hospedaje', a6_pct_turismo: 95,
+          b1_anio_inicio: 2012, b2_constitucion: 'Sociedad', b3_registros: 'Patente municipal; Hacienda; Patrono ante la CCSS; Declaratoria turística del ICT',
+          b5_residencia_duenos: 'En el cantón', b6_pct_capital_extranjero: 0, b7_franquicia: 'No',
+          c1_meses_abierto: 12, c2_habitaciones: 18, c2_ocupacion_alta: 78, c2_ocupacion_baja: 38,
+          c3_ventas_2026: '₡100 a ₡250 millones', c4_pct_extranjeros: 82, c5_ventas_vs_2025: 'Mayores', c5_ventas_vs_2019: 'Mayores',
+          c6_canal_directo: 30, c6_canal_plataformas: 40, c6_canal_agencias_nac: 20, c6_canal_agencias_ext: 10,
+          c7_comision_directo: 0, c7_comision_plataformas: 15, c7_comision_agencias_nac: 18, c7_comision_agencias_ext: 20, c8_pct_dolares: 75,
+          d1_salarios: 35, d2_salarios_canton: 90, d2_salarios_pais: 10, d2_salarios_exterior: 0,
+          d1_alimentos: 20, d2_alimentos_canton: 65, d2_alimentos_pais: 35, d2_alimentos_exterior: 0,
+          d1_servicios_pub: 15, d2_servicios_pub_canton: 20, d2_servicios_pub_pais: 80, d2_servicios_pub_exterior: 0,
+          d1_mantenimiento: 10, d2_mantenimiento_canton: 70, d2_mantenimiento_pais: 30, d2_mantenimiento_exterior: 0,
+          d1_comisiones: 12, d2_comisiones_canton: 0, d2_comisiones_pais: 25, d2_comisiones_exterior: 75,
+          d1_impuestos: 8, d2_impuestos_canton: 40, d2_impuestos_pais: 60, d2_impuestos_exterior: 0,
+          d3_subio_1: 'Electricidad, agua y combustible', d3_subio_2: 'Alimentos y bebidas', d3_subio_3: 'Salarios y cargas sociales',
+          d4_razon_fuera: 'Precio', e1_emp_alta: 14, e1_emp_baja: 9, e2_mujeres: 8, e2_viven_canton: 13, e2_aseguradas: 14,
+          e3_permanentes: 10, e3_temporales: 4, e4_puesto_comun: 'Recepcionista', e4_salario_bruto: 480000,
+          e6_capacitacion: 'Idiomas; Servicio al cliente',
+          f1_margen_operativo: 24, f2_prestamos: 'Banco', f3_pct_cuotas: 8, f4_obligaciones_pandemia: 'No', f5_pct_inversion: 6,
+          f6_destino_ganancias: 'Reinversión en el negocio', f7_credito_24m: 'Aprobado',
+          g1_num_proveedores_canton: 11, g2_productos_canton: 'Alimentos frescos; Transporte; Guiado; Mantenimiento',
+          g3_recomienda: 'Con frecuencia', g3_comision: 'Con comisión', g5_obstaculo_1: 'Costos', g5_obstaculo_2: 'Tipo de cambio',
+          i2_recibir_resultados: 'Sí', i2_contactar_nuevo: 'Sí', i3_fuente_respuestas: 'Registros',
+        },
+        {
+          marca_temporal: '2026-12-28T11:30:00-06:00', id_respuesta: 'SAR-DEMO-002', consentimiento: 'Sí, acepta',
+          a1_folio: 'SAR-002', a1_nombre_empresa: 'Aventura Rafting La Virgen', a1_fecha: '2026-12-28', a1_encuestadora: 'Luciana M.', a1_fuente: 'Cámara',
+          a2_distrito: 'La Virgen', a3_cargo: 'Gerente o administrador/a', a4_opero_6m: 'Sí', a5_actividad: 'Actividades de naturaleza, aventura o agroturismo', a6_pct_turismo: 100,
+          b1_anio_inicio: 2016, b2_constitucion: 'Sociedad', b3_registros: 'Patente municipal; Hacienda; Patrono ante la CCSS',
+          b5_residencia_duenos: 'En el cantón', b6_pct_capital_extranjero: 0, b7_franquicia: 'No',
+          c1_meses_abierto: 12, c2_habitaciones: 'N/A', c2_ocupacion_alta: 'N/A', c2_ocupacion_baja: 'N/A',
+          c3_ventas_2026: '₡50 a ₡100 millones', c4_pct_extranjeros: 70, c5_ventas_vs_2025: 'Iguales', c5_ventas_vs_2019: 'Menores',
+          c6_canal_directo: 45, c6_canal_plataformas: 25, c6_canal_agencias_nac: 30, c6_canal_agencias_ext: 0,
+          c7_comision_directo: 0, c7_comision_plataformas: 18, c7_comision_agencias_nac: 15, c7_comision_agencias_ext: 'N/A', c8_pct_dolares: 60,
+          d1_salarios: 40, d2_salarios_canton: 100, d2_salarios_pais: 0, d2_salarios_exterior: 0,
+          d1_servicios_cont: 25, d2_servicios_cont_canton: 85, d2_servicios_cont_pais: 15, d2_servicios_cont_exterior: 0,
+          d1_mantenimiento: 15, d2_mantenimiento_canton: 50, d2_mantenimiento_pais: 50, d2_mantenimiento_exterior: 0,
+          d1_seguros: 10, d2_seguros_canton: 0, d2_seguros_pais: 100, d2_seguros_exterior: 0,
+          d1_publicidad: 10, d2_publicidad_canton: 10, d2_publicidad_pais: 30, d2_publicidad_exterior: 60,
+          d3_subio_1: 'Seguros', d3_subio_2: 'Salarios y cargas sociales', d3_subio_3: 'Mantenimiento y suministros',
+          d4_razon_fuera: 'No se ofrece aquí', e1_emp_alta: 10, e1_emp_baja: 5, e2_mujeres: 3, e2_viven_canton: 10, e2_aseguradas: 7,
+          e3_permanentes: 5, e3_temporales: 5, e4_puesto_comun: 'Guía de río', e4_salario_bruto: 520000,
+          e6_capacitacion: 'Idiomas; Guiado',
+          f1_margen_operativo: 18, f2_prestamos: 'Cooperativa o financiera', f3_pct_cuotas: 7, f4_obligaciones_pandemia: 'Préstamo readecuado', f5_pct_inversion: 5,
+          f6_destino_ganancias: 'Gastos del hogar en el cantón', f7_credito_24m: 'No lo pidió por requisitos o costo',
+          g1_num_proveedores_canton: 6, g2_productos_canton: 'Comidas preparadas; Transporte; Mantenimiento',
+          g3_recomienda: 'Con frecuencia', g3_comision: 'Sin comisión', g5_obstaculo_1: 'Competencia informal', g5_obstaculo_2: 'Carreteras o servicios públicos',
+          i2_recibir_resultados: 'Sí', i2_contactar_nuevo: 'Sí', i3_fuente_respuestas: 'Ambos',
+        },
+        {
+          marca_temporal: '2026-12-29T14:20:00-06:00', id_respuesta: 'SAR-DEMO-003', consentimiento: 'Sí, acepta',
+          a1_folio: 'SAR-003', a1_nombre_empresa: 'Verdulería y Frutas Las Horquetas', a1_fecha: '2026-12-29', a1_encuestadora: 'Carlos R.', a1_fuente: 'Recorrido',
+          a2_distrito: 'Las Horquetas', a3_cargo: 'Dueño/a', a4_opero_6m: 'Sí', a5_actividad: 'No turística', a6_pct_turismo: 25,
+          b1_anio_inicio: 2008, b2_constitucion: 'Persona física', b3_registros: 'Patente municipal; Hacienda',
+          h1_actividad_no_tur: 'Comercio', h2_vendio_turisticas: 'Con frecuencia', h3_pct_empresas_tur: 20, h3_pct_turistas_dir: 5,
+          h4_ventas_temp_alta: 'Suben un poco', h5_total_trabajadores: 4, h5_viven_canton: 4, h6_razon_no_vende: 'N/A',
+          i2_recibir_resultados: 'Sí', i2_contactar_nuevo: 'No', i3_fuente_respuestas: 'Memoria',
+        },
+      ];
+
+      records = demo.map(enrichRecord);
+      const pill = document.getElementById('dataSourcePill');
+      pill.textContent = `● Modo prueba (${records.length})`;
+      pill.className = 'status-pill demo';
+      document.getElementById('lastUpdatedText').textContent = 'Visualizando 3 registros de demostración. Conecte su Web App para ver datos reales.';
+      showAlert('');
+      renderAll();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderAll() {
+      populateRespondentDropdown();
+      renderAggregated();
+      renderPivotTable();
+    }
+
+    /* ========================================================================
+       8. EVENTOS E INICIALIZACIÓN
+       ======================================================================== */
+    document.getElementById('searchRespondent').addEventListener('input', populateRespondentDropdown);
+    document.getElementById('respondentSelect').addEventListener('change', renderIndividual);
+    document.getElementById('showNaToggle').addEventListener('change', renderIndividual);
+
+    ['pivotRowVar', 'pivotColVar', 'pivotMetric', 'pivotNumVar'].forEach((id) => {
+      document.getElementById(id).addEventListener('change', renderPivotTable);
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', loadLiveData);
+    document.getElementById('demoBtn').addEventListener('click', loadDemoData);
+
+    const toggleConfigBtn = document.getElementById('toggleConfigBtn');
+    const configPanel = document.getElementById('configPanel');
+    const apiUrlInput = document.getElementById('apiUrlInput');
+    const apiUrlFeedback = document.getElementById('apiUrlFeedback');
+
+    toggleConfigBtn.addEventListener('click', () => {
+      const opening = configPanel.hidden;
+      configPanel.hidden = !opening;
+      toggleConfigBtn.setAttribute('aria-expanded', String(opening));
+      if (opening) apiUrlInput.value = getScriptUrl();
+    });
+
+    document.getElementById('saveApiUrlBtn').addEventListener('click', () => {
+      const val = apiUrlInput.value.trim();
+      if (!val || !val.startsWith('http')) {
+        apiUrlFeedback.textContent = 'Ingrese una URL válida que comience con https://';
+        apiUrlFeedback.style.color = 'var(--danger)';
+        return;
+      }
+      localStorage.setItem(STORAGE_API_KEY, val);
+      apiUrlFeedback.textContent = '✓ URL guardada. Cargando datos...';
+      apiUrlFeedback.style.color = 'var(--success)';
+      configPanel.hidden = true;
+      toggleConfigBtn.setAttribute('aria-expanded', 'false');
+      loadLiveData();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initPivotSelectors();
+      loadLiveData();
+    });
+  </script>
+</body>
+</html>
