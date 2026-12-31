@@ -100,6 +100,36 @@
       font-weight: 500;
       font-size: 15px;
     }
+    .db-card {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      text-decoration: none;
+      color: inherit;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 28px;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .db-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .db-card h2 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .db-card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
@@ -124,6 +154,13 @@
         <span class="cta">Abrir dashboard →</span>
       </a>
     </div>
+    <a class="db-card" href="https://docs.google.com/spreadsheets/d/1MSRWCFMQ2mBiwaxnHwAY6pyGweRMAnucK7HwrySM87A/edit" target="_blank" rel="noopener noreferrer">
+      <div>
+        <h2>Base de datos en Google Sheets</h2>
+        <p>Acceso directo a la hoja de cálculo <strong>DatosEncuestaPrueba</strong> (pestaña Respuestas).</p>
+      </div>
+      <span class="cta">Abrir Google Sheets ↗</span>
+    </a>
   </main>
 </body>
 </html>
