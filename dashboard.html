@@ -496,6 +496,80 @@
       cursor: pointer;
     }
 
+    /* Apple Store Multi-Select Territory Tiles (buy-iphone style) */
+    .filter-header-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .filter-clear-btn {
+      appearance: none;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--accent);
+      cursor: pointer;
+    }
+
+    .filter-clear-btn:hover { text-decoration: underline; }
+
+    .filter-tiles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .filter-tile {
+      appearance: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-tile);
+      padding: 12px 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 46px;
+      transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+    }
+
+    .filter-tile:hover {
+      border-color: var(--border-hover);
+    }
+
+    .filter-tile[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: rgba(0, 113, 227, 0.04);
+      box-shadow: inset 0 0 0 1px var(--accent);
+      font-weight: 600;
+    }
+
+    .filter-tile-count {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .filter-tile[aria-pressed="true"] .filter-tile-count {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
     @media (max-width: 640px) {
       .container { padding: 24px 16px 64px; }
       .card { padding: 20px 18px; }
@@ -570,6 +644,15 @@
     <!-- ============================================================ -->
     <section role="tabpanel" id="panel-agregados" aria-labelledby="tab-agregados" hidden="until-found">
       <div class="panel-inner">
+        <div class="card card-subtle" id="districtFilterCard">
+          <div class="filter-header-row">
+            <h2 class="card-title">Filtro territorial. <span class="muted">Seleccione uno o varios distritos.</span></h2>
+            <button type="button" id="clearDistrictFilterBtn" class="filter-clear-btn" hidden>Ver todos los distritos</button>
+          </div>
+          <p class="card-subtitle" id="districtFilterSummary">Mostrando todos los distritos registrados.</p>
+          <div class="filter-tiles" id="districtFilterTiles" role="group" aria-label="Filtrar resultados agregados por distrito"></div>
+        </div>
+
         <div id="kpiGrid" class="kpi-grid"></div>
 
         <div class="charts-grid">
@@ -1106,10 +1189,86 @@
     function destroyChart(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
 
     const PALETTE = ['#0071E3', '#1D1D1F', '#5E5CE6', '#34C759', '#FF9500', '#AF52DE', '#86868B', '#30B0C7'];
+    let selectedDistricts = new Set();
+
+    function getDistrictCounts() {
+      const map = new Map();
+      records.forEach((r) => {
+        const d = String(r.a2_distrito ?? '').trim();
+        if (!d || d === 'N/A') return;
+        map.set(d, (map.get(d) || 0) + 1);
+      });
+      return [...map.entries()].sort((a, b) => b[1] - a[1]);
+    }
+
+    function renderDistrictFilter() {
+      const tilesEl = document.getElementById('districtFilterTiles');
+      const summaryEl = document.getElementById('districtFilterSummary');
+      const clearBtn = document.getElementById('clearDistrictFilterBtn');
+      const distCounts = getDistrictCounts();
+      const validSet = new Set(distCounts.map((d) => d[0]));
+
+      // Mantener solo distritos válidos si los datos se actualizan
+      selectedDistricts = new Set([...selectedDistricts].filter((d) => validSet.has(d)));
+      const isAll = selectedDistricts.size === 0;
+
+      const allTile = `<button type="button" class="filter-tile" data-district="__all__" aria-pressed="${isAll}">
+        <span>Todos</span>
+        <span class="filter-tile-count">${records.length}</span>
+      </button>`;
+
+      const distTiles = distCounts.map(([dist, count]) => {
+        const active = selectedDistricts.has(dist);
+        return `<button type="button" class="filter-tile" data-district="${escapeHtml(dist)}" aria-pressed="${active}">
+          <span>${escapeHtml(dist)}</span>
+          <span class="filter-tile-count">${count}</span>
+        </button>`;
+      }).join('');
+
+      tilesEl.innerHTML = allTile + distTiles;
+      clearBtn.hidden = isAll;
+
+      if (isAll) {
+        summaryEl.textContent = `Mostrando el consolidado general de los ${distCounts.length} distritos (${records.length} empresas).`;
+      } else {
+        const activeList = [...selectedDistricts];
+        const filteredCount = records.filter((r) => selectedDistricts.has(String(r.a2_distrito ?? '').trim())).length;
+        summaryEl.textContent = activeList.length === 1
+          ? `Resultados filtrados para ${activeList[0]} (${filteredCount} empresas).`
+          : `Resultados combinados de ${activeList.length} distritos: ${activeList.join(', ')} (${filteredCount} empresas).`;
+      }
+
+      tilesEl.querySelectorAll('.filter-tile').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const dist = btn.dataset.district;
+          if (dist === '__all__') {
+            selectedDistricts.clear();
+          } else {
+            if (selectedDistricts.has(dist)) {
+              selectedDistricts.delete(dist);
+            } else {
+              selectedDistricts.add(dist);
+            }
+          }
+          renderAggregated();
+        });
+      });
+    }
+
+    document.getElementById('clearDistrictFilterBtn').addEventListener('click', () => {
+      selectedDistricts.clear();
+      renderAggregated();
+    });
 
     function renderAggregated() {
-      const total = records.length;
-      const aceptadas = records.filter((r) => {
+      renderDistrictFilter();
+
+      const filteredRecords = selectedDistricts.size === 0
+        ? records
+        : records.filter((r) => selectedDistricts.has(String(r.a2_distrito ?? '').trim()));
+
+      const total = filteredRecords.length;
+      const aceptadas = filteredRecords.filter((r) => {
         const c = String(r.consentimiento || '').trim().toLowerCase();
         return c.startsWith('sí') || c.startsWith('si');
       });
@@ -1156,7 +1315,7 @@
 
       // Tabla estadística numérica
       document.getElementById('numericSummaryBody').innerHTML = NUMERIC_VARS.map((v) => {
-        const vals = records.map((r) => toNum(r[v.key])).filter((n) => n !== null);
+        const vals = filteredRecords.map((r) => toNum(r[v.key])).filter((n) => n !== null);
         const fmt = (n) => {
           if (n === null) return '—';
           const str = v.prefix === '₡' ? Math.round(n).toLocaleString('es-CR') : n.toFixed(1);
@@ -1179,7 +1338,7 @@
 
       // 1. Distrito
       destroyChart('distrito');
-      const distData = countBy(records, 'a2_distrito');
+      const distData = countBy(filteredRecords, 'a2_distrito');
       charts.distrito = new Chart(document.getElementById('chartDistrito'), {
         type: 'doughnut',
         data: {
@@ -1191,7 +1350,7 @@
 
       // 2. Actividad
       destroyChart('actividad');
-      const actData = countBy(records, 'a5_actividad');
+      const actData = countBy(filteredRecords, 'a5_actividad');
       charts.actividad = new Chart(document.getElementById('chartActividad'), {
         type: 'bar',
         data: {
@@ -1208,7 +1367,7 @@
         'Menos de ₡10 millones', '₡10 a ₡25 millones', '₡25 a ₡50 millones', '₡50 a ₡100 millones',
         '₡100 a ₡250 millones', '₡250 a ₡500 millones', 'Más de ₡500 millones', 'Prefiere no responder'
       ];
-      const salesMap = new Map(countBy(records, 'c3_ventas_rango'));
+      const salesMap = new Map(countBy(filteredRecords, 'c3_ventas_rango'));
       const orderedKeys = salesOrder.filter((k) => salesMap.has(k));
       const extraKeys = [...salesMap.keys()].filter((k) => !orderedKeys.includes(k));
       const salesLabels = [...orderedKeys, ...extraKeys];
@@ -1264,7 +1423,7 @@
       // 6. Obstáculos
       destroyChart('obstaculos');
       const obsMap = new Map();
-      records.forEach((r) => {
+      filteredRecords.forEach((r) => {
         ['g5_obstaculo_1', 'g5_obstaculo_2'].forEach((k) => {
           const v = String(r[k] ?? '').trim();
           if (v && v !== 'N/A') obsMap.set(v, (obsMap.get(v) || 0) + 1);
