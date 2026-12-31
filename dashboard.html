@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
   <style>
     :root {
       --bg: #FFFFFF;
@@ -612,8 +613,13 @@
     <section role="tabpanel" id="panel-individual" aria-labelledby="tab-individual">
       <div class="panel-inner">
         <div class="card card-subtle">
-          <h2 class="card-title">Expediente por empresa. <span class="muted">Seleccione una entidad entrevistada.</span></h2>
-          <p class="card-subtitle">Consulte todas las respuestas individuales organizadas por sección junto con los indicadores estimados del estudio.</p>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+            <div>
+              <h2 class="card-title">Expediente por empresa. <span class="muted">Seleccione una entidad entrevistada.</span></h2>
+              <p class="card-subtitle" style="margin-bottom:0;">Consulte todas las respuestas individuales organizadas por sección junto con los indicadores estimados del estudio.</p>
+            </div>
+            <button type="button" id="exportIndividualXlsxBtn" class="btn">Descargar Excel (.xlsx)</button>
+          </div>
 
           <div class="controls-grid">
             <div>
@@ -647,7 +653,10 @@
         <div class="card card-subtle" id="districtFilterCard">
           <div class="filter-header-row">
             <h2 class="card-title">Filtro territorial. <span class="muted">Seleccione uno o varios distritos.</span></h2>
-            <button type="button" id="clearDistrictFilterBtn" class="filter-clear-btn" hidden>Ver todos los distritos</button>
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+              <button type="button" id="clearDistrictFilterBtn" class="filter-clear-btn" hidden>Ver todos los distritos</button>
+              <button type="button" id="exportAggregatedXlsxBtn" class="btn">Descargar Excel (.xlsx)</button>
+            </div>
           </div>
           <p class="card-subtitle" id="districtFilterSummary">Mostrando todos los distritos registrados.</p>
           <div class="filter-tiles" id="districtFilterTiles" role="group" aria-label="Filtrar resultados agregados por distrito"></div>
@@ -726,7 +735,7 @@
               <h2 class="card-title">Tabla dinámica. <span class="muted">Cruce variables en tiempo real.</span></h2>
               <p class="card-subtitle" style="margin-bottom:0;">Seleccione las dimensiones de filas y columnas y la métrica de cálculo.</p>
             </div>
-            <button type="button" id="exportPivotCsvBtn" class="btn">Exportar CSV</button>
+            <button type="button" id="exportPivotXlsxBtn" class="btn">Descargar Excel (.xlsx)</button>
           </div>
 
           <div class="controls-grid">
@@ -1588,15 +1597,215 @@
       lastPivotExport = csvRows;
     }
 
-    document.getElementById('exportPivotCsvBtn').addEventListener('click', () => {
+    /* ========================================================================
+       7. EXPORTACIÓN A EXCEL (.XLSX) PARA LAS 3 PESTAÑAS
+       ======================================================================== */
+    function autoFitSheet(ws, aoa) {
+      const colWidths = [];
+      aoa.forEach((row) => {
+        (row || []).forEach((cell, idx) => {
+          const len = String(cell ?? '').length;
+          colWidths[idx] = Math.min(54, Math.max(colWidths[idx] || 10, len + 3));
+        });
+      });
+      ws['!cols'] = colWidths.map((wch) => ({ wch }));
+      return ws;
+    }
+
+    function safeFileSlug(text) {
+      return String(text || 'Sarapiqui')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9_-]+/g, '_')
+        .replace(/^_+|_+$/g, '')
+        .slice(0, 48) || 'Sarapiqui';
+    }
+
+    function downloadWorkbook(sheets, fileName) {
+      if (typeof XLSX === 'undefined') {
+        showAlert('La librería de exportación a Excel aún está cargando. Intente nuevamente en un segundo.');
+        return;
+      }
+      const wb = XLSX.utils.book_new();
+      sheets.forEach(({ name, aoa }) => {
+        const ws = autoFitSheet(XLSX.utils.aoa_to_sheet(aoa), aoa);
+        XLSX.utils.book_append_sheet(wb, ws, name.slice(0, 31));
+      });
+      XLSX.writeFile(wb, fileName);
+    }
+
+    // 1) Exportar Vista individual (.xlsx)
+    document.getElementById('exportIndividualXlsxBtn').addEventListener('click', () => {
+      const idx = document.getElementById('respondentSelect').value;
+      if (idx === '' || !records[Number(idx)]) return;
+      const r = records[Number(idx)];
+      const showNa = document.getElementById('showNaToggle').checked;
+
+      const expRows = [
+        ['Expediente individual — Encuesta a Empresas de Sarapiquí (CET)'],
+        ['Empresa', r.a1_nombre_empresa || r.a1_folio || r.id_respuesta || '—'],
+        ['Identificador', r.id_respuesta || '—'],
+        ['Distrito de operación', r.a2_distrito || '—'],
+        ['Capacidad financiera neta (F1 − F3 − F5)', r.ind_capacidad_fin !== '' ? `${r.ind_capacidad_fin}%` : '—'],
+        ['Retención local (primera ronda)', r.ind_retencion_local !== '' ? `${r.ind_retencion_local}%` : '—'],
+        [],
+        ['Sección', 'Variable', 'Respuesta'],
+      ];
+
+      SECTIONS_META.forEach((sec) => {
+        sec.fields.forEach((key) => {
+          const val = r[key];
+          if (!showNa && (val === '' || val === 'N/A' || val === undefined)) return;
+          expRows.push([sec.title, cleanLabel(key), formatDisplayValue(key, val)]);
+        });
+      });
+
+      const sheets = [{ name: 'Expediente', aoa: expRows }];
+
+      const costRows = RUBROS.filter((rub) => {
+        const v = toNum(r[`d1_${rub.key}`]);
+        return showNa || (v !== null && v > 0);
+      });
+
+      if (costRows.length) {
+        const costAoa = [
+          ['Rubro de gasto operativo', 'Peso en gastos (%)', 'Origen cantonal (%)', 'Resto del país (%)', 'Exterior (%)'],
+          ...costRows.map((rub) => [
+            rub.label,
+            toNum(r[`d1_${rub.key}`]) ?? '—',
+            toNum(r[`d2_${rub.key}_canton`]) ?? '—',
+            toNum(r[`d2_${rub.key}_pais`]) ?? '—',
+            toNum(r[`d2_${rub.key}_exterior`]) ?? '—',
+          ]),
+        ];
+        sheets.push({ name: 'Costos y origen', aoa: costAoa });
+      }
+
+      const slug = safeFileSlug(r.a1_nombre_empresa || r.a1_folio || r.id_respuesta);
+      downloadWorkbook(sheets, `Expediente_${slug}.xlsx`);
+    });
+
+    // 2) Exportar Resultados agregados (.xlsx) — respeta el filtro territorial activo
+    document.getElementById('exportAggregatedXlsxBtn').addEventListener('click', () => {
+      if (!records.length) return;
+      const filteredRecords = selectedDistricts.size === 0
+        ? records
+        : records.filter((r) => selectedDistricts.has(String(r.a2_distrito ?? '').trim()));
+
+      const filtroTexto = selectedDistricts.size === 0
+        ? 'Todos los distritos'
+        : [...selectedDistricts].join(', ');
+
+      const aceptadas = filteredRecords.filter((r) => {
+        const c = String(r.consentimiento || '').trim().toLowerCase();
+        return c.startsWith('sí') || c.startsWith('si');
+      });
+      const turisticas = aceptadas.filter((r) => r.a5_actividad && r.a5_actividad !== 'No turística' && r.a5_actividad !== 'N/A');
+      const noTuristicas = aceptadas.filter((r) => r.a5_actividad === 'No turística');
+
+      const avgTurismo = mean(aceptadas.map((r) => toNum(r.a6_pct_turismo)).filter((v) => v !== null));
+      const avgCapFin = mean(turisticas.map((r) => toNum(r.ind_capacidad_fin)).filter((v) => v !== null));
+      const avgRetencion = mean(turisticas.map((r) => toNum(r.ind_retencion_local)).filter((v) => v !== null));
+      const avgEmpAlta = mean(turisticas.map((r) => toNum(r.e1_emp_alta)).filter((v) => v !== null));
+
+      const kpiAoa = [
+        ['Resultados agregados — Encuesta a Empresas de Sarapiquí (CET)'],
+        ['Filtro territorial aplicado', filtroTexto],
+        ['Fecha de exportación', new Date().toLocaleString('es-CR')],
+        [],
+        ['Indicador clave', 'Valor'],
+        ['Total de respuestas', filteredRecords.length],
+        ['Entrevistas aceptadas', aceptadas.length],
+        ['Empresas turísticas', turisticas.length],
+        ['Empresas no turísticas', noTuristicas.length],
+        ['Ventas ligadas al turismo (promedio %)', avgTurismo !== null ? Number(avgTurismo.toFixed(1)) : '—'],
+        ['Capacidad financiera neta (promedio %)', avgCapFin !== null ? Number(avgCapFin.toFixed(1)) : '—'],
+        ['Retención local 1.ª ronda (promedio %)', avgRetencion !== null ? Number(avgRetencion.toFixed(1)) : '—'],
+        ['Personal en temporada alta (promedio)', avgEmpAlta !== null ? Number(avgEmpAlta.toFixed(1)) : '—'],
+      ];
+
+      const statsAoa = [
+        ['Indicador o variable', 'Respuestas válidas', 'Promedio', 'Mediana', 'Valor mínimo', 'Valor máximo'],
+        ...NUMERIC_VARS.map((v) => {
+          const vals = filteredRecords.map((r) => toNum(r[v.key])).filter((n) => n !== null);
+          const round = (n) => n === null ? '—' : (v.prefix === '₡' ? Math.round(n) : Number(n.toFixed(1)));
+          return [
+            v.label,
+            vals.length,
+            round(mean(vals)),
+            round(median(vals)),
+            vals.length ? round(Math.min(...vals)) : '—',
+            vals.length ? round(Math.max(...vals)) : '—',
+          ];
+        }),
+      ];
+
+      const distAoa = [
+        ['Distribución por distrito de operación', 'Empresas'],
+        ...countBy(filteredRecords, 'a2_distrito'),
+        [],
+        ['Actividad económica principal', 'Empresas'],
+        ...countBy(filteredRecords, 'a5_actividad'),
+        [],
+        ['Ventas anuales en 2026 (escala)', 'Empresas'],
+        ...countBy(filteredRecords, 'c3_ventas_rango'),
+        [],
+        ['Estructura promedio de costos operativos', 'Peso promedio (%)'],
+        ...RUBROS.map((rub) => {
+          const vals = turisticas.map((r) => toNum(r[`d1_${rub.key}`])).filter((v) => v !== null);
+          return [rub.label, vals.length ? Number(mean(vals).toFixed(1)) : 0];
+        }).sort((a, b) => b[1] - a[1]),
+        [],
+        ['Canales de comercialización', 'Participación media (%)'],
+        ...[
+          ['Canal directo', 'c6_canal_directo'],
+          ['Plataformas digitales', 'c6_canal_plataformas'],
+          ['Agencias nacionales', 'c6_canal_agencias_nac'],
+          ['Agencias extranjeras', 'c6_canal_agencias_ext'],
+        ].map(([label, key]) => {
+          const vals = turisticas.map((r) => toNum(r[key])).filter((v) => v !== null);
+          return [label, vals.length ? Number(mean(vals).toFixed(1)) : 0];
+        }),
+        [],
+        ['Principales obstáculos para el crecimiento', 'Menciones'],
+        ...(() => {
+          const m = new Map();
+          filteredRecords.forEach((r) => ['g5_obstaculo_1', 'g5_obstaculo_2'].forEach((k) => {
+            const v = String(r[k] ?? '').trim();
+            if (v && v !== 'N/A') m.set(v, (m.get(v) || 0) + 1);
+          }));
+          return [...m.entries()].sort((a, b) => b[1] - a[1]);
+        })(),
+      ];
+
+      const formalKeys = Object.keys(KEY_TO_FORMAL);
+      const rawAoa = [
+        formalKeys.map((k) => KEY_TO_FORMAL[k]),
+        ...filteredRecords.map((r) => formalKeys.map((k) => r[k] ?? '')),
+      ];
+
+      const slug = selectedDistricts.size === 0 ? 'Todos_los_distritos' : safeFileSlug([...selectedDistricts].join('_'));
+      downloadWorkbook([
+        { name: 'Indicadores clave', aoa: kpiAoa },
+        { name: 'Resumen estadístico', aoa: statsAoa },
+        { name: 'Distribuciones', aoa: distAoa },
+        { name: 'Base filtrada', aoa: rawAoa },
+      ], `Resultados_Agregados_${slug}.xlsx`);
+    });
+
+    // 3) Exportar Tabla dinámica interactiva (.xlsx)
+    document.getElementById('exportPivotXlsxBtn').addEventListener('click', () => {
       if (!lastPivotExport.length) return;
-      const csv = lastPivotExport.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
-      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'tabla_dinamica_sarapiqui.csv';
-      a.click();
-      URL.revokeObjectURL(a.href);
+      const title = document.getElementById('pivotTitle').textContent;
+      const subtitle = document.getElementById('pivotSubtitle').textContent;
+      const aoa = [
+        ['Tabla dinámica — Encuesta a Empresas de Sarapiquí (CET)'],
+        ['Cruce', title],
+        ['Métrica', subtitle],
+        ['Fecha de exportación', new Date().toLocaleString('es-CR')],
+        [],
+        ...lastPivotExport,
+      ];
+      downloadWorkbook([{ name: 'Tabla dinámica', aoa }], `Tabla_Dinamica_${safeFileSlug(title)}.xlsx`);
     });
 
     function escapeHtml(str) {
