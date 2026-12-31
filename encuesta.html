@@ -10,33 +10,32 @@
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
   <style>
     :root {
-      --bg: #F5F5F7;
+      --bg: #FFFFFF;
       --surface: #FFFFFF;
-      --surface-subtle: #FAFAFC;
+      --surface-subtle: #F5F5F7;
       --text-primary: #1D1D1F;
       --text-secondary: #6E6E73;
       --text-muted: #86868B;
+      --eyebrow: #BF4800;
       --accent: #0071E3;
       --accent-hover: #0077ED;
-      --accent-soft: rgba(0, 113, 227, 0.08);
-      --border: rgba(0, 0, 0, 0.1);
-      --border-strong: rgba(0, 0, 0, 0.18);
+      --accent-soft: rgba(0, 113, 227, 0.04);
+      --border: #D2D2D7;
+      --border-hover: #86868B;
+      --border-light: #E8E8ED;
       --success: #1D8F4E;
-      --success-soft: rgba(29, 143, 78, 0.1);
+      --success-soft: rgba(29, 143, 78, 0.09);
       --warning: #B25E09;
-      --warning-soft: rgba(178, 94, 9, 0.1);
+      --warning-soft: rgba(178, 94, 9, 0.09);
       --danger: #D93025;
       --danger-soft: #FCE8E6;
       --radius-card: 18px;
-      --radius-input: 12px;
-      --radius-pill: 999px;
-      --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.03);
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+      --radius-tile: 12px;
+      --radius-pill: 980px;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', 'Helvetica Neue', Arial, sans-serif;
     }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
+    *, *::before, *::after { box-sizing: border-box; }
 
     html {
       scroll-behavior: smooth;
@@ -49,30 +48,31 @@
       font-family: var(--font-sans);
       background: var(--bg);
       color: var(--text-primary);
-      line-height: 1.5;
+      line-height: 1.47059;
       font-size: 15px;
+      letter-spacing: -0.011em;
     }
 
-    /* Sticky Top Bar */
+    /* Sticky Apple Store Nav Bar */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(245, 245, 247, 0.86);
+      background: rgba(255, 255, 255, 0.84);
       backdrop-filter: saturate(180%) blur(20px);
       -webkit-backdrop-filter: saturate(180%) blur(20px);
-      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      border-bottom: 1px solid var(--border-light);
     }
 
     .topbar-inner {
-      max-width: 820px;
+      max-width: 980px;
       margin: 0 auto;
-      padding: 12px 20px;
+      padding: 0 22px;
+      height: 52px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      flex-wrap: wrap;
     }
 
     .brand {
@@ -80,23 +80,18 @@
       align-items: center;
       gap: 10px;
       font-weight: 600;
-      font-size: 14px;
-      letter-spacing: -0.01em;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
     }
 
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--accent);
-      flex-shrink: 0;
-    }
+    .brand-dot { display: none; }
 
     .topbar-status {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--text-secondary);
     }
 
@@ -104,9 +99,9 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 10px;
+      padding: 4px 12px;
       border-radius: var(--radius-pill);
-      background: rgba(0, 0, 0, 0.04);
+      background: var(--surface-subtle);
       color: var(--text-secondary);
       font-weight: 500;
       transition: background 0.2s, color 0.2s;
@@ -117,29 +112,10 @@
       color: var(--success);
     }
 
-    .icon-btn {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-primary);
-      border-radius: var(--radius-pill);
-      padding: 5px 11px;
-      font-size: 12px;
-      font-weight: 500;
-      font-family: inherit;
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
-    }
-
-    .icon-btn:hover {
-      background: #EFEFF4;
-      border-color: var(--border-strong);
-    }
-
     .progress-track {
       width: 100%;
-      height: 3px;
-      background: rgba(0, 0, 0, 0.06);
+      height: 2px;
+      background: var(--border-light);
       overflow: hidden;
     }
 
@@ -147,107 +123,126 @@
       height: 100%;
       width: 0%;
       background: var(--accent);
-      transition: width 0.3s ease;
+      transition: width 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
     }
+
+    /* Apple Store Context Ribbon */
+    .ribbon {
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border-light);
+      padding: 12px 22px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .ribbon span { color: var(--text-secondary); }
 
     /* Main Container */
     .container {
-      max-width: 820px;
+      max-width: 860px;
       margin: 0 auto;
-      padding: 32px 20px 80px;
+      padding: 48px 22px 96px;
     }
 
-    /* Hero Header */
+    /* Hero Header (Buy iPhone style) */
     .hero {
-      margin-bottom: 28px;
-      text-align: left;
+      margin-bottom: 44px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--border-light);
     }
 
     .hero-eyebrow {
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--accent);
+      letter-spacing: 0.01em;
+      color: var(--eyebrow);
       margin-bottom: 8px;
     }
 
     .hero h1 {
-      margin: 0 0 10px;
-      font-size: clamp(26px, 4vw, 36px);
-      font-weight: 700;
-      letter-spacing: -0.025em;
-      line-height: 1.15;
+      margin: 0 0 12px;
+      font-size: clamp(32px, 5vw, 48px);
+      font-weight: 600;
+      letter-spacing: -0.028em;
+      line-height: 1.08;
+      color: var(--text-primary);
     }
 
     .hero p {
       margin: 0;
       color: var(--text-secondary);
-      font-size: 15.5px;
-      max-width: 68ch;
+      font-size: 17px;
+      line-height: 1.47;
+      max-width: 62ch;
     }
 
-    /* Cards */
+    /* Section Blocks (Apple Store configurator steps) */
     .card {
       background: var(--surface);
-      border-radius: var(--radius-card);
-      box-shadow: var(--shadow-card);
-      border: 1px solid rgba(0, 0, 0, 0.05);
-      padding: 28px 30px;
-      margin-bottom: 22px;
-      transition: opacity 0.2s ease;
+      padding: 36px 0;
+      margin-bottom: 0;
+      border: 0;
+      border-bottom: 1px solid var(--border-light);
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .card:last-of-type {
+      border-bottom: 0;
     }
 
     .card-header {
-      margin-bottom: 22px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      margin-bottom: 24px;
+      padding-bottom: 0;
+      border-bottom: 0;
     }
 
     .section-tag {
       display: inline-block;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 3px 10px;
-      border-radius: var(--radius-pill);
-      margin-bottom: 8px;
+      letter-spacing: 0.02em;
+      color: var(--eyebrow);
+      background: transparent;
+      padding: 0;
+      margin-bottom: 6px;
     }
 
     .card-header h2 {
       margin: 0 0 6px;
-      font-size: 20px;
+      font-size: clamp(22px, 2.8vw, 26px);
       font-weight: 600;
-      letter-spacing: -0.015em;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .card-header h2 .muted {
+      color: var(--text-muted);
+      font-weight: 600;
     }
 
     .card-header p {
       margin: 0;
-      font-size: 14px;
+      font-size: 14.5px;
       color: var(--text-secondary);
     }
 
     /* Quote / Consent Script */
     .script-box {
       background: var(--surface-subtle);
-      border-left: 3px solid var(--accent);
-      border-radius: 0 12px 12px 0;
-      padding: 16px 20px;
-      margin-bottom: 20px;
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 22px;
       font-size: 14.5px;
       color: var(--text-primary);
+      line-height: 1.55;
     }
 
-    .script-box p {
-      margin: 0 0 10px;
-    }
-
-    .script-box p:last-child {
-      margin-bottom: 0;
-    }
+    .script-box p { margin: 0 0 10px; }
+    .script-box p:last-child { margin-bottom: 0; }
 
     .legal-note {
       font-size: 12.5px;
@@ -257,8 +252,8 @@
 
     /* Notice Banners */
     .notice {
-      border-radius: 14px;
-      padding: 16px 20px;
+      border-radius: 12px;
+      padding: 14px 18px;
       font-size: 14px;
       margin-bottom: 20px;
       display: flex;
@@ -266,39 +261,23 @@
       align-items: flex-start;
     }
 
-    .notice-info {
-      background: var(--accent-soft);
-      color: #004A99;
-    }
-
-    .notice-warning {
-      background: var(--warning-soft);
-      color: var(--warning);
-    }
-
-    .notice-danger {
-      background: var(--danger-soft);
-      color: var(--danger);
-    }
+    .notice-info { background: var(--surface-subtle); color: var(--text-primary); border: 1px solid var(--border-light); }
+    .notice-warning { background: var(--warning-soft); color: var(--warning); }
+    .notice-danger { background: var(--danger-soft); color: var(--danger); }
 
     /* Form Fields */
-    .field {
-      margin-bottom: 22px;
-    }
-
-    .field:last-child {
-      margin-bottom: 0;
-    }
+    .field { margin-bottom: 24px; }
+    .field:last-child { margin-bottom: 0; }
 
     .field-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 16px;
     }
 
     .field-grid-3 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 14px;
     }
 
@@ -314,20 +293,18 @@
 
     .q-code {
       display: inline-block;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       color: var(--text-secondary);
-      background: rgba(0, 0, 0, 0.05);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-light);
       padding: 1px 7px;
       border-radius: 6px;
-      margin-right: 6px;
+      margin-right: 7px;
       vertical-align: 1px;
     }
 
-    .req-star {
-      color: var(--danger);
-      margin-left: 2px;
-    }
+    .req-star { color: var(--eyebrow); margin-left: 2px; }
 
     .hint {
       display: block;
@@ -336,11 +313,7 @@
       margin-bottom: 8px;
     }
 
-    fieldset {
-      border: 0;
-      padding: 0;
-      margin: 0;
-    }
+    fieldset { border: 0; padding: 0; margin: 0; }
 
     input[type="text"],
     input[type="number"],
@@ -353,38 +326,41 @@
       font-size: 15px;
       color: var(--text-primary);
       background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-input);
-      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-tile);
+      padding: 13px 15px;
       transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
-      min-height: 44px;
+      min-height: 48px;
     }
 
-    textarea {
-      min-height: 92px;
-      resize: vertical;
+    input:hover:not(:disabled),
+    select:hover:not(:disabled),
+    textarea:hover:not(:disabled) {
+      border-color: var(--border-hover);
     }
+
+    textarea { min-height: 96px; resize: vertical; }
 
     input:focus,
     select:focus,
     textarea:focus {
       outline: none;
       border-color: var(--accent);
-      box-shadow: 0 0 0 3.5px rgba(0, 113, 227, 0.18);
+      box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.22);
     }
 
     input:disabled,
     select:disabled,
     textarea:disabled {
-      background: #F2F2F7;
+      background: var(--surface-subtle);
       color: var(--text-muted);
+      border-color: var(--border-light);
       cursor: not-allowed;
     }
 
-    /* Modern post-interaction validation */
     :is(input:user-invalid, select:user-invalid, textarea:user-invalid, .user-invalid-fallback) {
       border-color: var(--danger);
-      background-color: #FFF8F7;
+      background-color: #FFF9F8;
     }
 
     .error-msg {
@@ -400,43 +376,42 @@
       display: block;
     }
 
-    /* Radio & Checkbox Choice Pills / Cards */
+    /* Apple Store Selector Tiles (Buy iPhone style) */
     .choice-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 10px;
-      margin-top: 6px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
     }
 
     .choice-grid.compact {
-      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
     }
 
     .choice-item {
       position: relative;
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 11px 14px;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-input);
+      gap: 12px;
+      padding: 15px 18px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-tile);
       background: var(--surface);
       cursor: pointer;
-      font-size: 14px;
+      font-size: 14.5px;
       font-weight: 500;
+      color: var(--text-primary);
       transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
-      min-height: 44px;
+      min-height: 52px;
     }
 
     .choice-item:hover {
-      border-color: var(--accent);
-      background: var(--surface-subtle);
+      border-color: var(--border-hover);
     }
 
     .choice-item:has(input:checked) {
       border-color: var(--accent);
       background: var(--accent-soft);
-      color: #004A99;
       box-shadow: inset 0 0 0 1px var(--accent);
     }
 
@@ -450,18 +425,18 @@
       cursor: pointer;
     }
 
-    /* Live Sum Indicator */
+    /* Live Sum Bar */
     .sum-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 10px;
-      padding: 12px 16px;
-      border-radius: 12px;
+      padding: 13px 18px;
+      border-radius: var(--radius-tile);
       background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      margin-top: 12px;
+      border: 1px solid var(--border-light);
+      margin-top: 14px;
       font-size: 13.5px;
       font-weight: 500;
     }
@@ -469,31 +444,20 @@
     .sum-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
       padding: 4px 12px;
       border-radius: var(--radius-pill);
       font-weight: 600;
       font-size: 13px;
       background: rgba(0, 0, 0, 0.06);
       color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
     }
 
-    .sum-pill.ok {
-      background: var(--success-soft);
-      color: var(--success);
-    }
+    .sum-pill.ok { background: var(--success-soft); color: var(--success); }
+    .sum-pill.warn { background: var(--warning-soft); color: var(--warning); }
+    .sum-pill.over { background: var(--danger-soft); color: var(--danger); }
 
-    .sum-pill.warn {
-      background: var(--warning-soft);
-      color: var(--warning);
-    }
-
-    .sum-pill.over {
-      background: var(--danger-soft);
-      color: var(--danger);
-    }
-
-    /* Responsive Table for Section D */
+    /* Responsive Formal Cost Table */
     .table-wrapper {
       overflow: auto;
       max-inline-size: 100%;
@@ -517,12 +481,12 @@
     }
 
     .cost-table th {
-      background: #F5F5F7;
+      background: var(--surface-subtle);
       color: var(--text-secondary);
       font-weight: 600;
       text-align: left;
-      padding: 11px 10px;
-      border-bottom: 1px solid var(--border);
+      padding: 12px 12px;
+      border-bottom: 1px solid var(--border-light);
       font-size: 12.5px;
     }
 
@@ -530,31 +494,32 @@
       background: var(--surface);
       color: var(--text-primary);
       font-weight: 500;
-      padding: 10px 12px;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-      min-width: 190px;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border-light);
+      min-width: 200px;
     }
 
     .cost-table td {
       padding: 8px 8px;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      border-bottom: 1px solid var(--border-light);
       vertical-align: middle;
     }
 
     .cost-table input[type="number"] {
       padding: 8px 10px;
-      min-height: 38px;
+      min-height: 40px;
       font-size: 14px;
       text-align: right;
-      min-width: 74px;
+      min-width: 76px;
     }
 
     .d2-row-sum {
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 600;
       white-space: nowrap;
       text-align: center;
       color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
     }
 
     .d2-row-sum.ok { color: var(--success); }
@@ -562,111 +527,78 @@
     .d2-row-sum.over { color: var(--danger); }
 
     @container (width < 640px) {
-      .cost-table, .cost-table thead, .cost-table tbody, .cost-table tr, .cost-table th, .cost-table td {
-        display: block;
-      }
-      .cost-table thead {
-        display: none;
-      }
-      .cost-table tbody tr {
-        padding: 12px;
-        border-bottom: 1px solid var(--border);
-      }
-      .cost-table tbody th {
-        padding: 0 0 8px 0;
-        border-bottom: 0;
-        font-weight: 600;
-        font-size: 14px;
-      }
-      .cost-table tbody td {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 5px 0;
-        border-bottom: 0;
-      }
-      .cost-table tbody td::before {
-        content: attr(data-label);
-        font-size: 12.5px;
-        color: var(--text-secondary);
-        font-weight: 500;
-      }
-      .cost-table tbody td input[type="number"] {
-        width: 110px;
-      }
+      .cost-table, .cost-table thead, .cost-table tbody, .cost-table tr, .cost-table th, .cost-table td { display: block; }
+      .cost-table thead { display: none; }
+      .cost-table tbody tr { padding: 14px; border-bottom: 1px solid var(--border-light); }
+      .cost-table tbody th { padding: 0 0 10px 0; border-bottom: 0; font-weight: 600; font-size: 14.5px; }
+      .cost-table tbody td { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 0; }
+      .cost-table tbody td::before { content: attr(data-label); font-size: 12.5px; color: var(--text-secondary); font-weight: 500; }
+      .cost-table tbody td input[type="number"] { width: 112px; }
     }
 
-    /* Buttons */
+    /* Apple Store Action Bar */
     .actions-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 14px;
-      margin-top: 28px;
+      margin-top: 36px;
+      padding: 24px;
+      background: var(--surface-subtle);
+      border-radius: var(--radius-card);
     }
 
     .btn {
       appearance: none;
       border: 0;
-      border-radius: var(--radius-pill);
-      padding: 13px 26px;
+      border-radius: var(--radius-tile);
+      padding: 14px 28px;
       font-family: inherit;
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 500;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
-      min-height: 46px;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+      min-height: 48px;
     }
 
-    .btn:active {
-      transform: scale(0.985);
-    }
+    .btn:active { transform: scale(0.99); }
 
     .btn-primary {
       background: var(--accent);
       color: #FFFFFF;
-      box-shadow: 0 4px 14px rgba(0, 113, 227, 0.25);
     }
 
-    .btn-primary:hover:not(:disabled) {
-      background: var(--accent-hover);
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.6;
-      cursor: wait;
-    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
 
     .btn-secondary {
-      background: rgba(0, 0, 0, 0.06);
+      background: #E8E8ED;
       color: var(--text-primary);
     }
 
-    .btn-secondary:hover {
-      background: rgba(0, 0, 0, 0.1);
-    }
+    .btn-secondary:hover { background: #DCDCE2; }
 
     .btn-ghost-danger {
       background: transparent;
-      color: var(--danger);
-      padding: 10px 16px;
+      color: var(--text-secondary);
+      padding: 10px 14px;
       font-size: 13.5px;
     }
 
-    .btn-ghost-danger:hover {
-      background: var(--danger-soft);
-    }
+    .btn-ghost-danger:hover { color: var(--danger); }
 
     /* Confirmation View */
     .confirmation-card {
       text-align: center;
-      padding: 44px 32px;
+      padding: 56px 32px;
+      background: var(--surface-subtle);
+      border-radius: 22px;
+      border: 1px solid var(--border-light);
     }
 
     .check-circle {
@@ -678,15 +610,15 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 32px;
+      font-size: 30px;
       margin-bottom: 18px;
     }
 
     .confirmation-card h2 {
       margin: 0 0 10px;
-      font-size: 26px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
     }
 
     .confirmation-meta {
@@ -694,11 +626,12 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 10px;
-      margin: 18px 0 26px;
+      margin: 20px 0 28px;
     }
 
     .meta-chip {
-      background: var(--bg);
+      background: var(--surface);
+      border: 1px solid var(--border-light);
       padding: 6px 14px;
       border-radius: var(--radius-pill);
       font-size: 13px;
@@ -713,27 +646,6 @@
       gap: 12px;
     }
 
-    /* Config Drawer */
-    .config-panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 22px;
-      margin-bottom: 22px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .config-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
-
-    .config-row input {
-      flex: 1 1 320px;
-    }
-
     .visually-hidden:where(:not(:focus-within, :active)) {
       position: absolute !important;
       clip-path: inset(50%) !important;
@@ -746,29 +658,23 @@
       white-space: nowrap !important;
     }
 
-    [hidden] {
-      display: none !important;
-    }
-
-    /* Print summary styles (fallback if offline) */
-    #printSummary {
-      display: none;
-    }
+    [hidden] { display: none !important; }
+    #printSummary { display: none; }
 
     @media print {
       body { background: #fff; }
-      .topbar, #surveyForm, #configPanel, .confirmation-actions { display: none !important; }
-      .card { box-shadow: none; border: none; padding: 0; }
+      .topbar, .ribbon, #surveyForm, .confirmation-actions { display: none !important; }
+      .confirmation-card { background: #fff; border: 0; padding: 0; }
       #printSummary { display: block !important; text-align: left; margin-top: 24px; }
-      #printSummary h3 { border-bottom: 1px solid #ddd; padding-bottom: 4px; margin-top: 18px; }
+      #printSummary h3 { border-bottom: 1px solid #d2d2d7; padding-bottom: 6px; margin-top: 18px; }
       #printSummary table { width: 100%; border-collapse: collapse; font-size: 12px; }
-      #printSummary td, #printSummary th { border: 1px solid #e5e5e5; padding: 6px 8px; text-align: left; }
+      #printSummary td, #printSummary th { border: 1px solid #e8e8ed; padding: 6px 8px; text-align: left; }
     }
 
-    @media (max-width: 600px) {
-      .container { padding: 20px 14px 64px; }
-      .card { padding: 22px 18px; border-radius: 16px; }
-      .actions-bar { flex-direction: column-reverse; align-items: stretch; }
+    @media (max-width: 640px) {
+      .container { padding: 28px 16px 64px; }
+      .card { padding: 26px 0; }
+      .actions-bar { flex-direction: column-reverse; align-items: stretch; padding: 18px; }
       .btn { width: 100%; }
     }
   </style>
@@ -776,33 +682,21 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="brand">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <span>CET · Encuesta Sarapiquí 2026</span>
-      </div>
+      <div class="brand">Encuesta Sarapiquí</div>
       <div class="topbar-status">
-        <span id="autosavePill" class="autosave-pill" role="status" aria-live="polite">Guardado local activo</span>
-        <button type="button" id="toggleConfigBtn" class="icon-btn" aria-expanded="false" hidden>Conexión API</button>
+        <span id="autosavePill" class="autosave-pill" role="status" aria-live="polite">Guardado automático activo</span>
       </div>
     </div>
     <div class="progress-track" aria-hidden="true">
       <div id="progressFill" class="progress-fill"></div>
     </div>
   </header>
+  <div class="ribbon">
+    Centro de Estudios del Turismo (CET) <span>· Sus respuestas se guardan automáticamente en este dispositivo mientras completa el formulario.</span>
+  </div>
 
   <main class="container">
-    <!-- Optional Connection Settings Drawer -->
-    <section id="configPanel" class="config-panel" hidden aria-label="Configuración de conexión con Google Apps Script">
-      <strong style="font-size:14px;">URL del Web App de Google Apps Script</strong>
-      <span class="hint" style="margin-top:4px;">Pega aquí la URL terminada en <code>/exec</code> si aún no la configuraste dentro del archivo HTML. Se guarda en este navegador.</span>
-      <div class="config-row">
-        <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec">
-        <button type="button" id="saveApiUrlBtn" class="btn btn-primary" style="padding:10px 20px;min-height:44px;">Guardar URL</button>
-      </div>
-      <p id="apiUrlFeedback" class="hint" style="margin:8px 0 0;"></p>
-    </section>
-
-    <div class="hero">
+<div class="hero">
       <div class="hero-eyebrow">Centro de Estudios del Turismo · Estudio Económico</div>
       <h1>Encuesta a empresas de Sarapiquí</h1>
       <p>Cuestionario para medir cuánto del ingreso turístico permanece en las empresas de Sarapiquí y cuánto se gasta dentro del cantón. Sus avances se guardan automáticamente en este dispositivo.</p>
@@ -817,7 +711,7 @@
       <section class="card" id="sec-consentimiento">
         <div class="card-header">
           <span class="section-tag">Inicio</span>
-          <h2>Presentación y consentimiento informado</h2>
+          <h2>Presentación. <span class="muted">Consentimiento informado.</span></h2>
           <p>Leer en voz alta antes de iniciar la entrevista.</p>
         </div>
 
@@ -856,7 +750,7 @@
       <section class="card" id="sec-A">
         <div class="card-header">
           <span class="section-tag">Sección A</span>
-          <h2>Datos de control y filtro</h2>
+          <h2>Sección A. <span class="muted">Datos de control y filtro.</span></h2>
           <p>Los completa la persona encuestadora.</p>
         </div>
 
@@ -993,7 +887,7 @@
       <section class="card" id="sec-B">
         <div class="card-header">
           <span class="section-tag">Sección B</span>
-          <h2>Perfil de la empresa</h2>
+          <h2>Sección B. <span class="muted">Perfil de la empresa.</span></h2>
           <p id="secB-desc">Características generales, constitución y propiedad del negocio.</p>
         </div>
 
@@ -1090,7 +984,7 @@
       <section class="card" id="sec-C">
         <div class="card-header">
           <span class="section-tag">Sección C</span>
-          <h2>Actividad y ventas</h2>
+          <h2>Sección C. <span class="muted">Actividad comercial y ventas.</span></h2>
           <p>Desempeño comercial, canales de venta y comisiones durante 2026.</p>
         </div>
 
@@ -1241,7 +1135,7 @@
       <section class="card" id="sec-D">
         <div class="card-header">
           <span class="section-tag">Sección D</span>
-          <h2>Costos y lugar de compra</h2>
+          <h2>Sección D. <span class="muted">Estructura de costos y lugar de compra.</span></h2>
           <p>Los pagos de deuda y las inversiones se preguntan en la sección F. En salarios, el lugar es donde vive la persona trabajadora; en compras, es donde está el proveedor.</p>
         </div>
 
@@ -1253,12 +1147,12 @@
             <table class="cost-table" id="costTable">
               <thead>
                 <tr>
-                  <th scope="col">Rubro de gasto</th>
-                  <th scope="col">D1. De cada ₡100</th>
-                  <th scope="col">D2. Cantón (%)</th>
-                  <th scope="col">D2. Resto país (%)</th>
-                  <th scope="col">D2. Exterior (%)</th>
-                  <th scope="col">Suma D2</th>
+                  <th scope="col">Rubro de gasto operativo</th>
+                  <th scope="col">Peso en gastos (%)</th>
+                  <th scope="col">Origen cantonal (%)</th>
+                  <th scope="col">Resto del país (%)</th>
+                  <th scope="col">Exterior (%)</th>
+                  <th scope="col">Total origen</th>
                 </tr>
               </thead>
               <tbody id="costTableBody">
@@ -1318,7 +1212,7 @@
       <section class="card" id="sec-E">
         <div class="card-header">
           <span class="section-tag">Sección E</span>
-          <h2>Empleo y formación</h2>
+          <h2>Sección E. <span class="muted">Empleo y formación.</span></h2>
           <p>Incluye personas dueñas y familiares que trabajan en el negocio.</p>
         </div>
 
@@ -1422,7 +1316,7 @@
       <section class="card" id="sec-F">
         <div class="card-header">
           <span class="section-tag">Sección F</span>
-          <h2>Finanzas, deuda e inversión</h2>
+          <h2>Sección F. <span class="muted">Finanzas, deuda e inversión.</span></h2>
           <p>Recuerde a la persona entrevistada que puede saltarse cualquier pregunta de esta sección y que basta una cifra aproximada.</p>
         </div>
 
@@ -1504,7 +1398,7 @@
       <section class="card" id="sec-G">
         <div class="card-header">
           <span class="section-tag">Sección G</span>
-          <h2>Relación con el resto del cantón</h2>
+          <h2>Sección G. <span class="muted">Relación con el resto del cantón.</span></h2>
           <p>Encadenamientos locales, proveedores y obstáculos para crecer.</p>
         </div>
 
@@ -1577,7 +1471,7 @@
       <section class="card" id="sec-H" hidden>
         <div class="card-header">
           <span class="section-tag">Módulo H · Negocios no turísticos</span>
-          <h2>Módulo corto para comercios, productores y proveedores</h2>
+          <h2>Módulo H. <span class="muted">Negocios no turísticos.</span></h2>
           <p>Aproximadamente 10 minutos. Se aplica automáticamente al seleccionar «No turística» en A5.</p>
         </div>
 
@@ -1663,7 +1557,7 @@
       <section class="card" id="sec-I">
         <div class="card-header">
           <span class="section-tag">Cierre</span>
-          <h2>Comentarios finales y control de entrevista</h2>
+          <h2>Cierre. <span class="muted">Comentarios finales y verificación.</span></h2>
         </div>
 
         <div class="field">
@@ -1772,7 +1666,138 @@
       'Otro',
     ];
 
-    const ALL_FIELD_LABELS = {
+    const FORMAL_HEADER_MAP = {
+  "marca_temporal": "Fecha y hora de registro",
+  "id_respuesta": "Identificador de respuesta",
+  "consentimiento": "Consentimiento informado",
+  "a1_folio": "A1 · Folio de entrevista",
+  "a1_nombre_empresa": "A1 · Nombre de la empresa",
+  "a1_fecha": "A1 · Fecha de entrevista",
+  "a1_encuestadora": "A1 · Persona encuestadora",
+  "a1_fuente": "A1 · Fuente de identificación de la empresa",
+  "a2_distrito": "A2 · Distrito de operación",
+  "a3_cargo": "A3 · Cargo de la persona entrevistada",
+  "a3_cargo_otro": "A3 · Otro cargo",
+  "a4_opero_6m": "A4 · Operación mínima de seis meses en 2026",
+  "a5_actividad": "A5 · Actividad económica principal",
+  "a6_pct_turismo": "A6 · Ventas vinculadas al turismo (%)",
+  "b1_anio_inicio": "B1 · Año de inicio de operaciones",
+  "b2_constitucion": "B2 · Forma jurídica",
+  "b3_registros": "B3 · Registros y certificaciones",
+  "b4_actividad_patente": "B4 · Actividad en la patente municipal",
+  "b4_actividad_hacienda": "B4 · Actividad registrada en Hacienda",
+  "b5_residencia_duenos": "B5 · Residencia de la mayoría de propietarios",
+  "b6_pct_capital_extranjero": "B6 · Capital extranjero (%)",
+  "b7_franquicia": "B7 · Franquicia o contrato de administración",
+  "c1_meses_abierto": "C1 · Meses de operación en 2026",
+  "c2_habitaciones": "C2 · Habitaciones disponibles",
+  "c2_ocupacion_alta": "C2 · Ocupación en temporada alta (%)",
+  "c2_ocupacion_baja": "C2 · Ocupación en temporada baja (%)",
+  "c3_ventas_2026": "C3 · Ventas anuales en 2026",
+  "c4_pct_extranjeros": "C4 · Ventas a turistas extranjeros (%)",
+  "c5_ventas_vs_2025": "C5 · Ventas frente a 2025",
+  "c5_ventas_vs_2019": "C5 · Ventas frente a 2019",
+  "c6_canal_directo": "C6 · Ventas · canal directo (%)",
+  "c6_canal_plataformas": "C6 · Ventas · plataformas (%)",
+  "c6_canal_agencias_nac": "C6 · Ventas · agencias nacionales (%)",
+  "c6_canal_agencias_ext": "C6 · Ventas · agencias extranjeras (%)",
+  "c7_comision_directo": "C7 · Comisión media · canal directo (%)",
+  "c7_comision_plataformas": "C7 · Comisión media · plataformas (%)",
+  "c7_comision_agencias_nac": "C7 · Comisión media · agencias nacionales (%)",
+  "c7_comision_agencias_ext": "C7 · Comisión media · agencias extranjeras (%)",
+  "c8_pct_dolares": "C8 · Cobros en dólares (%)",
+  "d1_salarios": "D1 · Salarios y cargas sociales · peso en gastos (%)",
+  "d2_salarios_canton": "D2 · Salarios y cargas sociales · cantón (%)",
+  "d2_salarios_pais": "D2 · Salarios y cargas sociales · resto del país (%)",
+  "d2_salarios_exterior": "D2 · Salarios y cargas sociales · exterior (%)",
+  "d1_alimentos": "D1 · Alimentos y bebidas · peso en gastos (%)",
+  "d2_alimentos_canton": "D2 · Alimentos y bebidas · cantón (%)",
+  "d2_alimentos_pais": "D2 · Alimentos y bebidas · resto del país (%)",
+  "d2_alimentos_exterior": "D2 · Alimentos y bebidas · exterior (%)",
+  "d1_servicios_pub": "D1 · Agua, energía y combustible · peso en gastos (%)",
+  "d2_servicios_pub_canton": "D2 · Agua, energía y combustible · cantón (%)",
+  "d2_servicios_pub_pais": "D2 · Agua, energía y combustible · resto del país (%)",
+  "d2_servicios_pub_exterior": "D2 · Agua, energía y combustible · exterior (%)",
+  "d1_mantenimiento": "D1 · Mantenimiento y suministros · peso en gastos (%)",
+  "d2_mantenimiento_canton": "D2 · Mantenimiento y suministros · cantón (%)",
+  "d2_mantenimiento_pais": "D2 · Mantenimiento y suministros · resto del país (%)",
+  "d2_mantenimiento_exterior": "D2 · Mantenimiento y suministros · exterior (%)",
+  "d1_servicios_cont": "D1 · Servicios contratados · peso en gastos (%)",
+  "d2_servicios_cont_canton": "D2 · Servicios contratados · cantón (%)",
+  "d2_servicios_cont_pais": "D2 · Servicios contratados · resto del país (%)",
+  "d2_servicios_cont_exterior": "D2 · Servicios contratados · exterior (%)",
+  "d1_alquiler": "D1 · Alquileres · peso en gastos (%)",
+  "d2_alquiler_canton": "D2 · Alquileres · cantón (%)",
+  "d2_alquiler_pais": "D2 · Alquileres · resto del país (%)",
+  "d2_alquiler_exterior": "D2 · Alquileres · exterior (%)",
+  "d1_comisiones": "D1 · Comisiones · peso en gastos (%)",
+  "d2_comisiones_canton": "D2 · Comisiones · cantón (%)",
+  "d2_comisiones_pais": "D2 · Comisiones · resto del país (%)",
+  "d2_comisiones_exterior": "D2 · Comisiones · exterior (%)",
+  "d1_publicidad": "D1 · Publicidad y tecnología · peso en gastos (%)",
+  "d2_publicidad_canton": "D2 · Publicidad y tecnología · cantón (%)",
+  "d2_publicidad_pais": "D2 · Publicidad y tecnología · resto del país (%)",
+  "d2_publicidad_exterior": "D2 · Publicidad y tecnología · exterior (%)",
+  "d1_seguros": "D1 · Seguros · peso en gastos (%)",
+  "d2_seguros_canton": "D2 · Seguros · cantón (%)",
+  "d2_seguros_pais": "D2 · Seguros · resto del país (%)",
+  "d2_seguros_exterior": "D2 · Seguros · exterior (%)",
+  "d1_impuestos": "D1 · Impuestos y permisos · peso en gastos (%)",
+  "d2_impuestos_canton": "D2 · Impuestos y permisos · cantón (%)",
+  "d2_impuestos_pais": "D2 · Impuestos y permisos · resto del país (%)",
+  "d2_impuestos_exterior": "D2 · Impuestos y permisos · exterior (%)",
+  "d1_otros": "D1 · Otros gastos · peso en gastos (%)",
+  "d2_otros_canton": "D2 · Otros gastos · cantón (%)",
+  "d2_otros_pais": "D2 · Otros gastos · resto del país (%)",
+  "d2_otros_exterior": "D2 · Otros gastos · exterior (%)",
+  "d3_subio_1": "D3 · Mayor aumento de costos · 1.º",
+  "d3_subio_2": "D3 · Mayor aumento de costos · 2.º",
+  "d3_subio_3": "D3 · Mayor aumento de costos · 3.º",
+  "d4_razon_fuera": "D4 · Motivo de compra fuera del cantón",
+  "d4_razon_fuera_otra": "D4 · Otro motivo de compra externa",
+  "e1_emp_alta": "E1 · Personal en temporada alta",
+  "e1_emp_baja": "E1 · Personal en temporada baja",
+  "e2_mujeres": "E2 · Mujeres empleadas",
+  "e2_viven_canton": "E2 · Personal residente en el cantón",
+  "e2_aseguradas": "E2 · Personal asegurado",
+  "e3_permanentes": "E3 · Personal permanente",
+  "e3_temporales": "E3 · Personal temporal o por horas",
+  "e4_puesto_comun": "E4 · Puesto más frecuente",
+  "e4_salario_bruto": "E4 · Salario bruto mensual habitual (₡)",
+  "e5_puestos_dificiles": "E5 · Puestos difíciles de cubrir",
+  "e5_motivo_dificultad": "E5 · Motivo de dificultad de contratación",
+  "e6_capacitacion": "E6 · Prioridad de capacitación",
+  "e6_capacitacion_otra": "E6 · Otra necesidad de capacitación",
+  "f1_margen_operativo": "F1 · Margen operativo (%)",
+  "f2_prestamos": "F2 · Fuente de financiamiento",
+  "f3_pct_cuotas": "F3 · Cuotas y arreglos de pago sobre ventas (%)",
+  "f4_obligaciones_pandemia": "F4 · Obligaciones de la pandemia",
+  "f5_pct_inversion": "F5 · Inversión sobre ventas (%)",
+  "f6_destino_ganancias": "F6 · Destino de las ganancias",
+  "f7_credito_24m": "F7 · Solicitud de crédito en los últimos 24 meses",
+  "g1_num_proveedores_canton": "G1 · Proveedores locales habituales",
+  "g2_productos_canton": "G2 · Bienes y servicios adquiridos en el cantón",
+  "g3_recomienda": "G3 · Recomendación de otros negocios",
+  "g3_comision": "G3 · Comisión por recomendación",
+  "g4_gustaria_comprar": "G4 · Oferta local faltante",
+  "g5_obstaculo_1": "G5 · Principal obstáculo para crecer",
+  "g5_obstaculo_2": "G5 · Segundo obstáculo para crecer",
+  "h1_actividad_no_tur": "H1 · Actividad no turística",
+  "h2_vendio_turisticas": "H2 · Ventas a empresas turísticas",
+  "h3_pct_empresas_tur": "H3 · Ventas a empresas turísticas (%)",
+  "h3_pct_turistas_dir": "H3 · Ventas directas a turistas (%)",
+  "h4_ventas_temp_alta": "H4 · Ventas en temporada alta",
+  "h5_total_trabajadores": "H5 · Total de trabajadores",
+  "h5_viven_canton": "H5 · Trabajadores residentes en el cantón",
+  "h6_razon_no_vende": "H6 · Motivo de ausencia de ventas al sector turístico",
+  "i1_comentario_final": "I1 · Comentarios finales",
+  "i2_recibir_resultados": "I2 · Solicitud de resultados",
+  "i2_contactar_nuevo": "I2 · Autorización de contacto posterior",
+  "i3_fuente_respuestas": "I3 · Fuente de las respuestas"
+};
+
+    const ALL_FIELD_LABELS = FORMAL_HEADER_MAP;
+    const _LEGACY_LABELS = {
       marca_temporal: 'Marca temporal',
       id_respuesta: 'ID de respuesta',
       consentimiento: 'Consentimiento informado',
@@ -1878,19 +1903,19 @@
       tbody.innerHTML = RUBROS.map((r) => `
         <tr data-rubro="${r.key}">
           <th scope="row">${r.label}</th>
-          <td data-label="D1. De cada ₡100">
+          <td data-label="Peso en gastos (%)">
             <input type="number" id="d1_${r.key}" name="d1_${r.key}" min="0" max="100" step="1" placeholder="0" class="d1-input" data-rubro="${r.key}">
           </td>
-          <td data-label="D2. Cantón (%)">
+          <td data-label="Origen cantonal (%)">
             <input type="number" id="d2_${r.key}_canton" name="d2_${r.key}_canton" min="0" max="100" step="1" placeholder="—" class="d2-input" data-rubro="${r.key}" disabled>
           </td>
-          <td data-label="D2. Resto país (%)">
+          <td data-label="Resto del país (%)">
             <input type="number" id="d2_${r.key}_pais" name="d2_${r.key}_pais" min="0" max="100" step="1" placeholder="—" class="d2-input" data-rubro="${r.key}" disabled>
           </td>
-          <td data-label="D2. Exterior (%)">
+          <td data-label="Exterior (%)">
             <input type="number" id="d2_${r.key}_exterior" name="d2_${r.key}_exterior" min="0" max="100" step="1" placeholder="—" class="d2-input" data-rubro="${r.key}" disabled>
           </td>
-          <td data-label="Suma D2">
+          <td data-label="Total origen">
             <span class="d2-row-sum" id="d2sum_${r.key}">—</span>
           </td>
         </tr>
@@ -2290,8 +2315,11 @@
       const id = 'SAR-' + now.toISOString().replace(/[-:T.Z]/g, '').slice(0, 14) + '-' +
         Math.random().toString(36).substring(2, 6).toUpperCase();
 
+      const isoNow = now.toISOString();
       const payload = {
-        marca_temporal: now.toISOString(),
+        [FORMAL_HEADER_MAP.marca_temporal]: isoNow,
+        [FORMAL_HEADER_MAP.id_respuesta]: id,
+        marca_temporal: isoNow,
         id_respuesta: id,
       };
 
@@ -2300,21 +2328,21 @@
         if (!el.name || seenNames.has(el.name)) return;
         seenNames.add(el.name);
 
+        const formalKey = FORMAL_HEADER_MAP[el.name] || el.name;
         const controls = [...form.querySelectorAll(`[name="${CSS.escape(el.name)}"]`)];
         const isHidden = controls.every((c) => Boolean(c.closest('[hidden]')) || c.disabled);
 
+        let val;
         if (isHidden) {
-          payload[el.name] = 'N/A';
-          return;
-        }
-
-        if (el.type === 'radio') {
-          payload[el.name] = getRadioValue(el.name) || '';
+          val = 'N/A';
+        } else if (el.type === 'radio') {
+          val = getRadioValue(el.name) || '';
         } else if (el.type === 'checkbox') {
-          payload[el.name] = getCheckboxValues(el.name).join('; ');
+          val = getCheckboxValues(el.name).join('; ');
         } else {
-          payload[el.name] = el.value.trim();
+          val = el.value.trim();
         }
+        payload[formalKey] = val;
       });
 
       return payload;
@@ -2402,7 +2430,7 @@
         // Mostrar pantalla de confirmación
         document.getElementById('confId').textContent = `ID: ${payload.id_respuesta}`;
         document.getElementById('confTime').textContent = `Registrado: ${new Date(payload.marca_temporal).toLocaleString('es-CR')}`;
-        document.getElementById('confFolio').textContent = `Folio: ${payload.a1_folio || '—'}`;
+        document.getElementById('confFolio').textContent = `Folio: ${payload[FORMAL_HEADER_MAP.a1_folio] || '—'}`;
         buildPrintSummary(payload);
 
         form.hidden = true;
@@ -2456,11 +2484,11 @@
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(9.5);
       doc.setTextColor(210, 210, 215);
-      doc.text(`ID: ${lastSubmittedPayload.id_respuesta}   |   Folio: ${lastSubmittedPayload.a1_folio || '—'}   |   Fecha: ${new Date(lastSubmittedPayload.marca_temporal).toLocaleString('es-CR')}`, marginX, 54);
+      doc.text(`ID: ${lastSubmittedPayload.id_respuesta}   |   Folio: ${lastSubmittedPayload[FORMAL_HEADER_MAP.a1_folio] || '—'}   |   Fecha: ${new Date(lastSubmittedPayload.marca_temporal).toLocaleString('es-CR')}`, marginX, 54);
 
       y = 98;
       const entries = Object.entries(lastSubmittedPayload).filter(([k, v]) =>
-        k !== 'marca_temporal' && k !== 'id_respuesta' && v !== '' && v !== 'N/A'
+        k !== 'marca_temporal' && k !== 'id_respuesta' && k !== FORMAL_HEADER_MAP.marca_temporal && k !== FORMAL_HEADER_MAP.id_respuesta && v !== '' && v !== 'N/A'
       );
 
       entries.forEach(([key, val], idx) => {
@@ -2498,7 +2526,7 @@
         y += rowHeight;
       });
 
-      const fileName = `Encuesta_Sarapiqui_${(lastSubmittedPayload.a1_folio || lastSubmittedPayload.id_respuesta).replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`;
+      const fileName = `Encuesta_Sarapiqui_${(lastSubmittedPayload[FORMAL_HEADER_MAP.a1_folio] || lastSubmittedPayload.id_respuesta).replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf`;
       doc.save(fileName);
     });
 
@@ -2513,35 +2541,7 @@
     });
 
     /* ========================================================================
-       9. PANEL DE CONEXIÓN API
-       ======================================================================== */
-    const toggleConfigBtn = document.getElementById('toggleConfigBtn');
-    const configPanel = document.getElementById('configPanel');
-    const apiUrlInput = document.getElementById('apiUrlInput');
-    const apiUrlFeedback = document.getElementById('apiUrlFeedback');
-
-    toggleConfigBtn.addEventListener('click', () => {
-      const opening = configPanel.hidden;
-      configPanel.hidden = !opening;
-      toggleConfigBtn.setAttribute('aria-expanded', String(opening));
-      if (opening) apiUrlInput.value = getScriptUrl();
-    });
-
-    document.getElementById('saveApiUrlBtn').addEventListener('click', () => {
-      const val = apiUrlInput.value.trim();
-      if (!val || !val.startsWith('http')) {
-        apiUrlFeedback.textContent = 'Ingrese una URL válida que comience con https://';
-        apiUrlFeedback.style.color = 'var(--danger)';
-        return;
-      }
-      localStorage.setItem(STORAGE_API_KEY, val);
-      apiUrlFeedback.textContent = '✓ URL guardada correctamente en este navegador.';
-      apiUrlFeedback.style.color = 'var(--success)';
-      showGlobalError('');
-    });
-
-    /* ========================================================================
-       10. ARRANQUE
+       9. ARRANQUE
        ======================================================================== */
     buildDynamicControls();
     restoreDraftFromLocalStorage();
